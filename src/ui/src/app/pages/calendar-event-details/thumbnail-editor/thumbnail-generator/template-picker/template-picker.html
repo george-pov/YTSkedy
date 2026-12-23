@@ -1,0 +1,14 @@
+@if (!configured) {
+  <app-alert variant="info">Tempics is not configured.</app-alert>
+} @else if (templates.error(); as error) {
+  <app-tempics-load-error [error]="error" (retry)="retryTemplates($event)">
+    Could not load Tempics templates.
+  </app-tempics-load-error>
+} @else if (templates.value(); as options) {
+  <app-select label="Template name" [field]="selection" [options]="options" />
+  @if (options.length === 0) {
+    <app-alert variant="info">You have no templates in Tempics.</app-alert>
+  }
+} @else {
+  <app-progress-bar label="Loading Tempics templates" />
+}

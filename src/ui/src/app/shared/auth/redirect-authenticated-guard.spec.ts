@@ -3,8 +3,8 @@ import { Component, provideZonelessChangeDetection } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { AuthFacade } from './auth-facade';
-import { FakeAuthFacade } from './fake-auth-facade';
+import { AuthService } from './auth-service';
+import { FakeAuthService } from './fake-auth-service';
 import { redirectAuthenticatedGuard } from './redirect-authenticated-guard';
 
 @Component({ selector: 'spec-public-landing', template: '' })
@@ -13,7 +13,7 @@ class StubPublicLanding {}
 @Component({ selector: 'spec-calendar-events', template: '' })
 class StubCalendarEvents {}
 
-function configure(fake: FakeAuthFacade) {
+function configure(fake: FakeAuthService) {
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
@@ -29,14 +29,14 @@ function configure(fake: FakeAuthFacade) {
           component: StubCalendarEvents,
         },
       ]),
-      { provide: AuthFacade, useValue: fake },
+      { provide: AuthService, useValue: fake },
     ],
   });
 }
 
 describe('redirectIfAuthenticatedGuard', () => {
   it('lets unauthenticated visitors render the public landing route', async () => {
-    configure(new FakeAuthFacade({ authenticated: false }));
+    configure(new FakeAuthService({ authenticated: false }));
 
     const router = TestBed.inject(Router);
     const navigated = await router.navigateByUrl('/');
@@ -46,7 +46,7 @@ describe('redirectIfAuthenticatedGuard', () => {
   });
 
   it('redirects authenticated visitors to /calendar-events', async () => {
-    configure(new FakeAuthFacade({ authenticated: true }));
+    configure(new FakeAuthService({ authenticated: true }));
 
     const router = TestBed.inject(Router);
     await router.navigateByUrl('/');

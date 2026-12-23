@@ -99,7 +99,7 @@ The UI workspace owns:
 - Frontend tests for components, routes, clients, and user-visible behavior.
 
 The UI must not own backend scheduling rules, persistence behavior, OAuth token
-storage, provider API calls, or Azure Storage access. Those capabilities belong
+storage, publishing provider API calls, or Azure Storage access. Those capabilities belong
 behind backend use cases.
 
 ## API Access
@@ -107,6 +107,10 @@ behind backend use cases.
 Frontend API access is isolated behind explicit typed services under
 `shared/api/`. Page components do not construct transport shapes ad hoc and
 route configuration does not perform data mapping.
+
+The optional [Tempics thumbnail generator](../architecture/integration-contracts.md#tempics-thumbnail-generation)
+uses a separate API audience for direct browser reads and explicit image
+creation. Publication stays backend-owned.
 
 Canonical backend contracts live in [`../api/http/`](../api/http/). UI docs
 describe which contract a page consumes and link to the canonical owner rather

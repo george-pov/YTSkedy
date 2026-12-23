@@ -1,16 +1,16 @@
 import { inject } from '@angular/core';
 import { CanActivateFn } from '@angular/router';
 
-import { AuthFacade } from './auth-facade';
+import { AuthService } from './auth-service';
 
 export const authenticatedGuard: CanActivateFn = (_route, state) => {
-  const auth = inject(AuthFacade);
+  const auth = inject(AuthService);
 
   if (auth.isAuthenticated()) {
     return true;
   }
 
-  // Fire-and-forget: AuthFacade.signIn triggers a full-page redirect to
+  // Fire-and-forget: AuthService.signIn triggers a full-page redirect to
   // Entra. Awaiting it inside a CanActivate guard would block route
   // resolution while the browser navigates away, which is harmless but
   // pointless. Block route activation here; sign-in completion handling

@@ -5,68 +5,7 @@
 
 .thumbnail-section {
   @include app.fieldset-panel;
-  @include app.stack($app-space-4);
-}
-
-.thumbnail-preview {
-  width: 100%;
-  max-width: 20rem;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
-  background: $app-color-surface;
-}
-
-.thumbnail-preview-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: $app-space-4;
-  color: $app-color-muted;
-  text-align: center;
-}
-
-.thumbnail-details {
-  @include app.stack($app-space-4);
-}
-
-.thumbnail-details-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: $app-space-2;
-
-  h2 {
-    margin: 0;
-    color: $app-color-text;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.25;
-  }
-}
-
-.thumbnail-metadata {
-  margin: 0;
-
-  div {
-    @include app.panel($app-space-3, $app-color-background);
-  }
-
-  dt {
-    color: $app-color-muted;
-    font-size: 0.85rem;
-  }
-
-  dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-  }
-}
-
-.thumbnail-file-name {
-  margin: 0;
-  overflow-wrap: anywhere;
-  font-weight: 600;
+  min-width: 0;
 }
 
 .thumbnail-control-disabled {
@@ -75,14 +14,14 @@
 
 .thumbnail-picker {
   display: flex;
-  min-height: 12.5rem;
   align-items: center;
   justify-content: center;
+  text-align: center;
+  min-height: 12.5rem;
   padding: $app-space-6;
   border: 1px dashed $app-color-muted;
   border-radius: $app-radius-md;
   background: $app-color-background;
-  text-align: center;
 }
 
 .thumbnail-picker-content {
@@ -104,10 +43,4 @@
 .thumbnail-pending {
   padding-top: $app-space-4;
   border-top: 1px solid $app-color-border;
-}
-
-@media (max-width: $app-breakpoint-md) {
-  .thumbnail-preview {
-    max-width: none;
-  }
 }

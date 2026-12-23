@@ -74,8 +74,10 @@ External ID browser settings:
 }
 ```
 
-`api.baseUrl` and every `auth` value shown above are required. The app should
-fail startup if the config file is missing or invalid.
+`api.baseUrl` and every `auth` value shown above are required. Missing or
+invalid required settings fail startup. The optional top-level `tempics`
+object contains `apiBaseUrl` and `renderScope`. Missing or invalid Tempics
+settings disable only template discovery. See [Tempics setup](../operations/tempics.md).
 
 ## Deployment Source
 
@@ -137,7 +139,7 @@ OAuth client secrets, access tokens, or refresh tokens.
 
 Specifically for calendar event API calls: the SPA authenticates via
 Entra External ID as a public PKCE client (no client secret) and
-attaches bearer access tokens through the YTSkedy-owned `AuthFacade` and
+attaches bearer access tokens through the YTSkedy-owned `AuthService` and
 HTTP interceptor. Function keys (`x-functions-key`) are not accepted by
 the API and must not appear in `app-config.json`, in code, or in tracked
 `.http` files. Per-contributor bearer tokens used by manual checks

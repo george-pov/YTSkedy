@@ -2,7 +2,7 @@
   @if (label()) {
     <mat-label>{{ label() }}</mat-label>
   }
-  <mat-select [formField]="field()">
+  <mat-select [formField]="field()" (selectionChange)="selectionChange.emit($event.value)">
     @for (option of options(); track option.value) {
       <mat-option [value]="option.value">{{ option.label }}</mat-option>
     }

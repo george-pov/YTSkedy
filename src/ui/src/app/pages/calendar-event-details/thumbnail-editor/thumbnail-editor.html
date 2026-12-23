@@ -1,108 +1,112 @@
 <fieldset class="thumbnail-section">
   <legend>Thumbnail</legend>
 
-  @let editor = state();
+  <app-tabs [(selectedIndex)]="sourceIndex" label="Thumbnail source">
+    <ng-template appTab="Upload image">
+      <div class="app-grid app-pt-4">
+        @let editor = state();
 
-  @if (editor.errorMessage(); as message) {
-    <app-alert variant="error">
-      {{ message }}
-    </app-alert>
-  }
+        @if (editor.errorMessage(); as message) {
+          <app-alert variant="error">
+            {{ message }}
+          </app-alert>
+        }
 
-  @if (currentThumbnail(); as currentThumbnail) {
-    <div class="app-grid app-gap-4">
-      @if (editor.previewUrl(); as previewUrl) {
-        <img class="thumbnail-preview app-col-md-4" [src]="previewUrl" alt="Thumbnail preview" />
-      } @else {
-        <div class="thumbnail-preview thumbnail-preview-placeholder app-col-md-4">
-          Thumbnail preview loading...
-        </div>
-      }
-
-      <div class="thumbnail-details app-col-md-8">
-        <dl class="thumbnail-metadata app-grid app-gap-2">
-          <div class="app-col-md-6">
-            <dt>File</dt>
-            <dd>{{ currentThumbnail.fileName }}</dd>
-          </div>
-          <div class="app-col-md-6">
-            <dt>Size</dt>
-            <dd>{{ currentThumbnail.sizeBytes }} bytes</dd>
-          </div>
-          <div class="app-col-md-6">
-            <dt>Dimensions</dt>
-            <dd>{{ currentThumbnail.width }} x {{ currentThumbnail.height }}</dd>
-          </div>
-        </dl>
-
-        <div class="app-actions app-actions-end">
-          <app-button
-            type="button"
-            variant="outlined"
-            icon="delete"
-            [disabled]="!editor.canMutate()"
-            (click)="editor.deleteThumbnail()"
+        @if (currentThumbnail(); as thumbnail) {
+          <app-thumbnail-preview
+            [src]="editor.previewUrl()"
+            [fileName]="thumbnail.fileName"
+            [sizeBytes]="thumbnail.sizeBytes"
+            [knownDimensions]="thumbnail"
           >
-            {{ editor.isDeleting() ? 'Deleting thumbnail...' : 'Delete thumbnail' }}
-          </app-button>
-        </div>
-      </div>
-    </div>
-  }
+            <div class="app-actions app-actions-end">
+              <app-button
+                type="button"
+                variant="outlined"
+                icon="delete"
+                [disabled]="!editor.canMutate()"
+                (click)="editor.deleteThumbnail()"
+              >
+                {{ editor.isDeleting() ? 'Deleting thumbnail...' : 'Delete thumbnail' }}
+              </app-button>
+            </div>
+          </app-thumbnail-preview>
+        }
 
-  @if (showPicker()) {
-    <div class="thumbnail-picker" [class.thumbnail-control-disabled]="!editor.canMutate()">
-      <div class="thumbnail-picker-content">
-        <strong>No thumbnail selected.</strong>
-        <span class="thumbnail-picker-help"> Choose one JPEG or PNG image up to 2 MB. </span>
-        <app-file-button
-          class="thumbnail-select-input"
-          [label]="pickerLabel()"
-          icon="upload"
-          [accept]="editor.acceptedFileTypes"
-          [disabled]="!editor.canMutate()"
-          (fileSelected)="selectFromPicker($event)"
-        />
-      </div>
-    </div>
-  }
-
-  @if (editor.selectedPreviewUrl(); as selectedPreviewUrl) {
-    <div class="app-grid app-gap-4" [class.thumbnail-pending]="isEditMode()" aria-live="polite">
-      <img
-        class="thumbnail-preview app-col-md-4"
-        [src]="selectedPreviewUrl"
-        alt="Selected thumbnail preview"
-      />
-      <div class="thumbnail-details app-col-md-8">
-        <header class="thumbnail-details-header">
-          <h2>Selected thumbnail</h2>
-        </header>
-        <p class="thumbnail-file-name">{{ editor.selectedFile()?.name }}</p>
-
-        @if (!isEditMode()) {
-          <div class="app-actions">
-            <app-file-button
-              class="thumbnail-select-input"
-              label="Choose different image"
-              icon="upload"
-              [accept]="editor.acceptedFileTypes"
-              [disabled]="!editor.canMutate()"
-              (fileSelected)="editor.selectThumbnail($event)"
-            />
-            <app-button
-              class="thumbnail-clear-button"
-              type="button"
-              variant="outlined"
-              icon="close"
-              [disabled]="!editor.canMutate()"
-              (click)="editor.clearSelectedThumbnail()"
-            >
-              Clear thumbnail
-            </app-button>
+        @if (showPicker()) {
+          <div class="thumbnail-picker" [class.thumbnail-control-disabled]="!editor.canMutate()">
+            <div class="thumbnail-picker-content">
+              <strong>No thumbnail selected.</strong>
+              <span class="thumbnail-picker-help"> Choose one JPEG or PNG image up to 2 MB. </span>
+              <app-file-button
+                class="thumbnail-select-input"
+                [label]="pickerLabel()"
+                icon="upload"
+                [accept]="editor.acceptedFileTypes"
+                [disabled]="!editor.canMutate()"
+                (fileSelected)="selectFromPicker($event)"
+              />
+            </div>
           </div>
         }
+
+        @if (editor.selectedFile(); as file) {
+          <app-thumbnail-preview
+            [class.thumbnail-pending]="editor.isUploading()"
+            aria-live="polite"
+            [src]="editor.selectedPreviewUrl()"
+            [fileName]="file.name"
+            [sizeBytes]="file.size"
+            titleText="Selected thumbnail"
+            alt="Selected thumbnail preview"
+          >
+            @if (!isEditMode()) {
+              <div class="app-actions">
+                <app-file-button
+                  class="thumbnail-select-input"
+                  label="Choose different image"
+                  icon="upload"
+                  [accept]="editor.acceptedFileTypes"
+                  [disabled]="!editor.canMutate()"
+                  (fileSelected)="editor.selectThumbnail($event)"
+                />
+                <app-button
+                  class="thumbnail-clear-button"
+                  type="button"
+                  variant="outlined"
+                  icon="close"
+                  [disabled]="!editor.canMutate()"
+                  (click)="editor.clearSelectedThumbnail()"
+                >
+                  Clear thumbnail
+                </app-button>
+              </div>
+            } @else if (editor.errorMessage()) {
+              <app-button
+                class="thumbnail-retry"
+                [disabled]="!editor.canMutate()"
+                (click)="editor.uploadThumbnail(file)"
+              >
+                Retry upload
+              </app-button>
+            }
+          </app-thumbnail-preview>
+        }
       </div>
-    </div>
-  }
+    </ng-template>
+    <ng-template appTab="Generate">
+      @if (currentThumbnail()) {
+        <app-alert variant="info">Delete the current thumbnail before adding another.</app-alert>
+      } @else if (!state().canUpdate()) {
+        <app-alert variant="info">This event no longer allows thumbnail changes.</app-alert>
+      } @else {
+        <app-thumbnail-generator
+          [disabled]="!state().canMutate()"
+          [(isGenerating)]="state().isGenerating"
+          [isEditMode]="isEditMode()"
+          (accepted)="acceptGenerated($event)"
+        />
+      }
+    </ng-template>
+  </app-tabs>
 </fieldset>

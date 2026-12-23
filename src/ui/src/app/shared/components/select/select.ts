@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { FormField, type Field } from '@angular/forms/signals';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
@@ -26,6 +26,7 @@ export class Select {
   readonly field = input.required<Field<string>>();
   readonly label = input('');
   readonly options = input<readonly SelectOption[]>([]);
+  readonly selectionChange = output<string>();
 
   /** First error message for the bound field, shown once the field is touched. */
   protected readonly errorMessage = computed(() => {

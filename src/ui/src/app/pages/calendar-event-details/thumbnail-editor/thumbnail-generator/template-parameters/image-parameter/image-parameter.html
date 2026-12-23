@@ -1,0 +1,16 @@
+<div class="app-actions">
+  <app-file-button
+    [label]="'Choose image for ' + label()"
+    icon="upload"
+    [accept]="accept"
+    (fileSelected)="selectImage($event)"
+  />
+  @if (selection(); as selected) {
+    <span aria-live="polite">{{ selected.file.name }}</span>
+  }
+  @if (validation.isLoading()) {
+    <span>Checking image...</span>
+  } @else if (validation.value()?.error; as message) {
+    <app-alert variant="error">{{ message }}</app-alert>
+  }
+</div>

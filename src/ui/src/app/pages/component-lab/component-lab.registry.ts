@@ -12,6 +12,7 @@ import { InputLab } from './input-lab/input-lab';
 import { MaskedInputLab } from './masked-input-lab/masked-input-lab';
 import { ProgressBarLab } from './progress-bar-lab/progress-bar-lab';
 import { StatusPillLab } from './status-pill-lab/status-pill-lab';
+import { TabsLab } from './tabs-lab/tabs-lab';
 import { ToolbarLab } from './toolbar-lab/toolbar-lab';
 import { ToolbarNavLab } from './toolbar-nav-lab/toolbar-nav-lab';
 import { UserBadgeLab } from './user-badge-lab/user-badge-lab';
@@ -29,6 +30,10 @@ export const componentLabItems: readonly ComponentLabItem[] = [
   {
     label: 'Toolbar Nav',
     component: ToolbarNavLab,
+  },
+  {
+    label: 'Tabs',
+    component: TabsLab,
   },
   {
     label: 'Button',

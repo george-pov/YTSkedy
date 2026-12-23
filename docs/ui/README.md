@@ -34,6 +34,7 @@ Durable documentation for the Angular frontend under `src/ui/`.
 - End-to-end testing:
   [`development/end-to-end-testing.md`](development/end-to-end-testing.md)
 - Deployment: [`operations/deployment.md`](operations/deployment.md)
+- Tempics template access: [`operations/tempics.md`](operations/tempics.md)
 
 ## External References
 

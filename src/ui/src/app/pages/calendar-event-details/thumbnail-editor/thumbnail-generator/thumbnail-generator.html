@@ -1,0 +1,32 @@
+<div class="app-pt-4">
+  <app-template-picker [(templateId)]="templateId" />
+  @if (templateId(); as id) {
+    @let generated = result();
+    <div class="app-grid app-pt-4">
+      <div class="app-col-md-6">
+        <app-template-parameters #fields [templateId]="id" />
+        @if (errorMessage(); as message) {
+          <app-alert variant="error">{{ message }}</app-alert>
+        }
+        @if (fields.ready() || isGenerating()) {
+          @if (!draft() && !isGenerating()) {
+            <p>Complete all fields. Images must be at most 2048 x 2048 pixels and 5 MB each.</p>
+          }
+          <p>Each generation saves a new PNG in Tempics.</p>
+          <app-button class="generate" [disabled]="!canGenerate()" (click)="generate()">
+            {{ generateLabel() }}
+          </app-button>
+        }
+      </div>
+      @if (generated?.status === 'success') {
+        <app-generated-preview
+          class="app-col-md-6"
+          [imageId]="generated.imageId"
+          [disabled]="disabled()"
+          [isEditMode]="isEditMode()"
+          (accepted)="accepted.emit($event)"
+        />
+      }
+    </div>
+  }
+</div>

@@ -5,8 +5,8 @@ import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { Observable, of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { AuthFacade } from 'src/app/shared/auth/auth-facade';
-import { FakeAuthFacade } from 'src/app/shared/auth/fake-auth-facade';
+import { AuthService } from 'src/app/shared/auth/auth-service';
+import { FakeAuthService } from 'src/app/shared/auth/fake-auth-service';
 import { AppLayout } from './app-layout';
 
 // Force the wide layout so the user badge renders its name span deterministically
@@ -17,12 +17,12 @@ class FakeBreakpointObserver {
   }
 }
 
-function configure(fake: FakeAuthFacade) {
+function configure(fake: FakeAuthService) {
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
       provideRouter([]),
-      { provide: AuthFacade, useValue: fake },
+      { provide: AuthService, useValue: fake },
       {
         provide: BreakpointObserver,
         useValue: new FakeBreakpointObserver() as unknown as BreakpointObserver,
@@ -37,7 +37,7 @@ describe('AppLayout', () => {
   });
 
   it('hides the user badge when unauthenticated', () => {
-    configure(new FakeAuthFacade({ authenticated: false }));
+    configure(new FakeAuthService({ authenticated: false }));
 
     const fixture = TestBed.createComponent(AppLayout);
     fixture.detectChanges();
@@ -47,7 +47,7 @@ describe('AppLayout', () => {
 
   it('shows the signed-in user in the badge when authenticated', () => {
     configure(
-      new FakeAuthFacade({
+      new FakeAuthService({
         authenticated: true,
         identity: { name: 'Jane Doe' },
       }),
@@ -62,7 +62,7 @@ describe('AppLayout', () => {
   });
 
   it('signs out when the badge Sign Out menu item is activated', async () => {
-    const fake = new FakeAuthFacade({
+    const fake = new FakeAuthService({
       authenticated: true,
       identity: { name: 'Jane Doe' },
     });

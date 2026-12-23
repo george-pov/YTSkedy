@@ -1,0 +1,39 @@
+<div class="preview">
+  @if (image() === 'failed') {
+    <app-alert variant="error">The thumbnail preview could not be displayed.</app-alert>
+  } @else if (src(); as url) {
+    <img
+      #thumbnail
+      class="thumbnail-preview"
+      [src]="url"
+      [alt]="alt()"
+      (load)="onLoad(thumbnail)"
+      (error)="image.set('failed')"
+    />
+  } @else {
+    <div class="thumbnail-preview placeholder" role="status">Thumbnail preview loading...</div>
+  }
+
+  <div class="details">
+    @if (titleText(); as heading) {
+      <h2>{{ heading }}</h2>
+    }
+    <dl>
+      <div>
+        <dt>File</dt>
+        <dd class="thumbnail-file-name">{{ fileName() }}</dd>
+      </div>
+      <div>
+        <dt>Size</dt>
+        <dd>{{ sizeBytes() }} bytes</dd>
+      </div>
+      @if (dimensions(); as size) {
+        <div>
+          <dt>Dimensions</dt>
+          <dd>{{ size.width }} x {{ size.height }}</dd>
+        </div>
+      }
+    </dl>
+    <ng-content />
+  </div>
+</div>

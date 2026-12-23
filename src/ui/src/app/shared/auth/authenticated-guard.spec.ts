@@ -9,9 +9,9 @@ import {
 } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { AuthFacade } from './auth-facade';
+import { AuthService } from './auth-service';
 import { authenticatedGuard } from './authenticated-guard';
-import { FakeAuthFacade } from './fake-auth-facade';
+import { FakeAuthService } from './fake-auth-service';
 
 function runGuard(targetUrl: string): boolean {
   const route = {} as ActivatedRouteSnapshot;
@@ -25,17 +25,17 @@ function runGuard(targetUrl: string): boolean {
 }
 
 describe('authenticatedGuard', () => {
-  let fake: FakeAuthFacade;
+  let fake: FakeAuthService;
 
   function configure(authenticated: boolean) {
-    fake = new FakeAuthFacade({ authenticated });
+    fake = new FakeAuthService({ authenticated });
     TestBed.configureTestingModule({
-      providers: [{ provide: AuthFacade, useValue: fake }],
+      providers: [{ provide: AuthService, useValue: fake }],
     });
   }
 
   beforeEach(() => {
-    fake = new FakeAuthFacade();
+    fake = new FakeAuthService();
   });
 
   it('allows authenticated users to activate the route', () => {

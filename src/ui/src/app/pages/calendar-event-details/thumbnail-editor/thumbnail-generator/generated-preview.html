@@ -1,0 +1,35 @@
+<div class="app-grid app-pt-4">
+  @if (content.error(); as error) {
+    <app-tempics-load-error
+      [error]="error"
+      (retry)="request.set({ id: imageId(), interactive: $event })"
+    >
+      The PNG was saved in Tempics. Retry loading the preview.
+    </app-tempics-load-error>
+  } @else if (content.value(); as file) {
+    <app-thumbnail-preview
+      #preview
+      [src]="url()"
+      [fileName]="file.name"
+      [sizeBytes]="file.size"
+      alt="Generated thumbnail preview"
+    >
+      @if (preview.ready()) {
+        <p class="app-m-0">A 16:9 image is recommended.</p>
+        @if (file.size > limit) {
+          <app-alert variant="error">
+            This PNG exceeds 2 MB. Try a smaller template or upload a smaller image.
+          </app-alert>
+        } @else {
+          <div class="app-actions">
+            <app-button [disabled]="disabled()" (click)="accepted.emit(file)">
+              {{ isEditMode() ? 'Upload thumbnail' : 'Use thumbnail' }}
+            </app-button>
+          </div>
+        }
+      }
+    </app-thumbnail-preview>
+  } @else {
+    <app-progress-bar label="Loading generated thumbnail" />
+  }
+</div>

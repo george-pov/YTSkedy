@@ -32,7 +32,19 @@
             "stylePreprocessorOptions": {
               "includePaths": ["."]
             },
-            "styles": ["src/styles.scss"]
+            "styles": ["src/styles.scss"],
+            "scripts": [
+              {
+                "input": "node_modules/@azure/msal-browser/lib/redirect-bridge/msal-redirect-bridge.min.js",
+                "bundleName": "tempics-redirect",
+                "inject": false
+              },
+              {
+                "input": "scripts/tempics-redirect.js",
+                "bundleName": "tempics-redirect",
+                "inject": false
+              }
+            ]
           },
           "configurations": {
             "production": {
@@ -77,7 +89,7 @@
             "coverageExclude": [
               "src/app/**/*.spec.ts",
               "src/app/testing/**",
-              "src/app/shared/auth/fake-auth-facade.ts",
+              "src/app/shared/auth/fake-auth-service.ts",
               "src/app/shared/config/testing/**",
               "src/**/*.d.ts"
             ],

@@ -1,0 +1,71 @@
+@use 'src/styles/variables' as *;
+@use 'src/styles/mixins' as app;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: $app-space-4;
+}
+
+.thumbnail-preview {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 360px;
+  object-fit: contain;
+  background: $app-color-surface;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  padding: $app-space-4;
+  color: $app-color-muted;
+}
+
+.details {
+  @include app.stack;
+
+  h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+}
+
+dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: $app-space-2;
+  margin: 0;
+
+  div {
+    @include app.panel($app-space-3, $app-color-background);
+  }
+
+  div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  dt {
+    color: $app-color-muted;
+    font-size: 0.85rem;
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@container (min-width: 44rem) {
+  .preview {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}

@@ -40,9 +40,9 @@ The home route shows the sign-in entry point and redirects authenticated users t
 an already-authenticated user to `/calendar-events`.
 
 Protected routes use `authenticatedGuard`. When authentication is required, the
-guard calls `AuthFacade.signIn(returnUrl)` so a successful sign-in returns the
+guard calls `AuthService.signIn(returnUrl)` so a successful sign-in returns the
 user to the requested deep link. Route code depends on the app-owned auth
-facade, not directly on MSAL Angular.
+service.
 
 ## Calendar Event List
 
@@ -87,6 +87,17 @@ does not discard the created event; the browser opens its edit route with a
 thumbnail-specific error. Otherwise, successful create returns to
 `/calendar-events`. Pending create state is cleared before either guarded
 navigation.
+
+On both create and edit, Thumbnail opens on Upload image. Opening Generate
+loads the signed-in user's [Tempics templates](operations/tempics.md) when
+configured. Selecting a template loads its text and image fields. Changing
+templates clears those inputs. Generate thumbnail sends the completed inputs
+to Tempics and saves a new PNG there. Editing inputs invalidates the preview.
+Switching sources discards the preview and leaves the Tempics image intact.
+Only PNGs up to 2 MB can be accepted. On create, Use thumbnail stages the
+file until Save. On edit, Upload thumbnail immediately uploads to an eligible
+empty slot. Retry upload resends the selected file after a failed edit upload
+without regenerating it. Delete an existing thumbnail before adding another.
 
 ## Calendar Event Edit
 

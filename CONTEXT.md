@@ -56,6 +56,10 @@ suitable for external contributors and real deployments.
   mark that exact row `Failed` after verifying the provider.
 - Calendar-event thumbnails are application-owned artifacts and may be applied
   to supported provider resources during publication.
+- When configured, the thumbnail editor loads the signed-in user's Tempics
+  templates and parameters. Explicit generation sends the entered values to
+  Tempics and saves a PNG there. Only an accepted PNG enters the existing
+  calendar-event thumbnail workflow.
 
 Exact HTTP behavior is documented in [`docs/api/http/`](docs/api/http/). Browser
 behavior is documented in [`docs/ui/routes.md`](docs/ui/routes.md).

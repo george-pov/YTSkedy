@@ -17,9 +17,15 @@ const timeZoneOptions: SelectOption[] = [
 @Component({
   selector: 'app-select-host',
   imports: [Select],
-  template: `<app-select [field]="form.zone" label="Time zone" [options]="options" />`,
+  template: `<app-select
+    [field]="form.zone"
+    label="Time zone"
+    [options]="options"
+    (selectionChange)="selections.push($event)"
+  />`,
 })
 class SelectHost {
+  readonly selections: string[] = [];
   readonly options = timeZoneOptions;
   readonly model = signal({ zone: '' });
   readonly form = form(this.model, (path) =>
@@ -59,11 +65,16 @@ describe('Select', () => {
     expect(await formField.getTextErrors()).toEqual(['Time zone is required.']);
   });
 
-  it('propagates the chosen option into the field value', async () => {
+  it('updates the field and emits the selected value only for user changes', async () => {
+    host.model.set({ zone: 'UTC' });
+    await fixture.whenStable();
+    expect(host.selections).toEqual([]);
+
     const select = await loader.getHarness(MatSelectHarness);
     await select.open();
     await select.clickOptions({ text: 'London' });
 
     expect(host.model().zone).toBe('Europe/London');
+    expect(host.selections).toEqual(['Europe/London']);
   });
 });

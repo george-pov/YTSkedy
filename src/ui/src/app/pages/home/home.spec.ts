@@ -3,23 +3,23 @@ import { TestBed } from '@angular/core/testing';
 import { provideZonelessChangeDetection } from '@angular/core';
 import { describe, expect, it } from 'vitest';
 
-import { AuthFacade } from 'src/app/shared/auth/auth-facade';
-import { FakeAuthFacade } from 'src/app/shared/auth/fake-auth-facade';
+import { AuthService } from 'src/app/shared/auth/auth-service';
+import { FakeAuthService } from 'src/app/shared/auth/fake-auth-service';
 import { Home } from './home';
 
-function configure(fake: FakeAuthFacade) {
+function configure(fake: FakeAuthService) {
   TestBed.configureTestingModule({
     providers: [
       provideZonelessChangeDetection(),
       provideRouter([]),
-      { provide: AuthFacade, useValue: fake },
+      { provide: AuthService, useValue: fake },
     ],
   });
 }
 
 describe('Home', () => {
   it('renders the title and invite-only orientation copy', () => {
-    const fake = new FakeAuthFacade({ authenticated: false });
+    const fake = new FakeAuthService({ authenticated: false });
     configure(fake);
 
     const fixture = TestBed.createComponent(Home);
@@ -33,7 +33,7 @@ describe('Home', () => {
   });
 
   it('starts sign-in with the calendar-events return URL when the button is clicked', async () => {
-    const fake = new FakeAuthFacade({ authenticated: false });
+    const fake = new FakeAuthService({ authenticated: false });
     configure(fake);
 
     const fixture = TestBed.createComponent(Home);

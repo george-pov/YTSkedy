@@ -1,14 +1,14 @@
-import { AuthFacade } from './auth-facade';
+import { AuthService, TempicsTokenMode } from './auth-service';
 import { UserIdentity } from './user-identity';
 
-export interface FakeAuthFacadeState {
+export interface FakeAuthServiceState {
   authenticated?: boolean;
   apiToken?: string;
   apiTokenError?: Error;
   identity?: UserIdentity | null;
 }
 
-export class FakeAuthFacade extends AuthFacade {
+export class FakeAuthService extends AuthService {
   authenticated: boolean;
   apiToken: string;
   apiTokenError?: Error;
@@ -17,8 +17,9 @@ export class FakeAuthFacade extends AuthFacade {
   signInCalls: string[] = [];
   signOutCalls = 0;
   acquireApiTokenCalls: string[][] = [];
+  tempicsTokenCalls: { scope: string; mode: TempicsTokenMode }[] = [];
 
-  constructor(state: FakeAuthFacadeState = {}) {
+  constructor(state: FakeAuthServiceState = {}) {
     super();
     this.authenticated = state.authenticated ?? false;
     this.apiToken = state.apiToken ?? 'fake-access-token';
@@ -43,6 +44,11 @@ export class FakeAuthFacade extends AuthFacade {
   async signOut(): Promise<void> {
     this.signOutCalls += 1;
     this.authenticated = false;
+  }
+
+  async acquireTempicsToken(scope: string, mode: TempicsTokenMode): Promise<string> {
+    this.tempicsTokenCalls.push({ scope, mode });
+    return 'fake-tempics-' + mode;
   }
 
   async acquireApiToken(scopes: string[]): Promise<string> {

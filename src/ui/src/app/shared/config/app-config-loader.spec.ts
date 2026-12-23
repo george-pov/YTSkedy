@@ -11,8 +11,49 @@ const validAuth = {
 };
 
 const validApi = { baseUrl: 'https://api.example.test' };
+const tempics = {
+  apiBaseUrl: 'https://images.example.test/api',
+  renderScope: 'api://tempics/Images.Render',
+};
 
 describe('parseAppConfig', () => {
+  it('accepts an optional Tempics API and normalizes its base URL', () => {
+    expect(parseAppConfig({ api: validApi, auth: validAuth }).tempics).toBeUndefined();
+    expect(parseAppConfig({ api: validApi, auth: validAuth, tempics }).tempics).toEqual({
+      ...tempics,
+      apiBaseUrl: 'https://images.example.test/api/',
+    });
+  });
+
+  it('allows a separate loopback origin for local Tempics development', () => {
+    const local = { ...tempics, apiBaseUrl: 'http://localhost:7159/api' };
+    const config = parseAppConfig({
+      api: { baseUrl: 'http://localhost:7087' },
+      auth: validAuth,
+      tempics: local,
+    });
+    expect(config.tempics?.apiBaseUrl).toBe('http://localhost:7159/api/');
+  });
+
+  it.each([
+    { apiBaseUrl: 'invalid' },
+    { apiBaseUrl: 'http://images.example.test/api' },
+    { apiBaseUrl: 'https://api.example.test/api' },
+    { apiBaseUrl: 'https://user@images.example.test/api' },
+    { renderScope: 'api://ytskedy-api/Images.Render' },
+    { renderScope: 'api://YTSKEDY-API/Images.Render' },
+    { renderScope: 'api://<placeholder>/Images.Render' },
+    { renderScope: 'Images.Render' },
+    { renderScope: 'api://tempics/Images.Render other' },
+  ])('disables unsafe Tempics config %o without blocking startup', (invalid) => {
+    const config = parseAppConfig({
+      api: validApi,
+      auth: validAuth,
+      tempics: { ...tempics, ...invalid },
+    });
+    expect(config.tempics).toBeUndefined();
+  });
+
   it('requires api baseUrl to be configured', () => {
     expect(() =>
       parseAppConfig({ api: { baseUrl: '' }, auth: validAuth }),

@@ -12,7 +12,7 @@ import { NotificationService } from 'src/app/shared/notifications/notification-s
 
 export const thumbnailErrorNavigationStateKey = 'thumbnailErrorMessage';
 
-const thumbnailMaxSizeBytes = 2 * 1024 * 1024;
+export const thumbnailMaxSizeBytes = 2 * 1024 * 1024;
 const thumbnailAccept = 'image/jpeg,image/png,.jpg,.jpeg,.png';
 const supportedThumbnailTypes = new Set(['image/jpeg', 'image/png']);
 const supportedThumbnailExtensions = new Set(['.jpg', '.jpeg', '.png']);
@@ -29,6 +29,7 @@ export class ThumbnailEditorState {
   private isDestroyed = false;
   private previewRequestId = 0;
 
+  readonly isGenerating = signal(false);
   readonly acceptedFileTypes = thumbnailAccept;
   readonly thumbnail = this._thumbnail.asReadonly();
   readonly previewUrl = this._previewUrl.asReadonly();

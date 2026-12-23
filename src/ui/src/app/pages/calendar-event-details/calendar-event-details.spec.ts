@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideZonelessChangeDetection, type WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -5,7 +7,7 @@ import { type FieldTree } from '@angular/forms/signals';
 import { MatDateFormats } from '@angular/material/core';
 import { provideLuxonDateAdapter } from '@angular/material-luxon-adapter';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { type Observable, of, throwError } from 'rxjs';
+import { type Observable, of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, type Mock, vi } from 'vitest';
 
 import {
@@ -21,6 +23,7 @@ import {
   type EventTextFieldsResponse,
   EventTextFieldsService,
 } from 'src/app/shared/api/settings/event-text-fields-service';
+import { TempicsService } from 'src/app/shared/api/tempics/tempics-service';
 import { ConfirmationDialogService } from 'src/app/shared/components/confirmation-dialog/confirmation-dialog-service';
 import {
   DATE_INPUT_DISPLAY_FORMAT,
@@ -38,6 +41,7 @@ import { type CalendarEventDetailsModel } from './calendar-event-details.form';
 import {
   testCalendarEventDetails,
   testCalendarEventPlatform,
+  testCalendarEventThumbnail,
   testEventTextFieldsResponse,
 } from './testing/calendar-event-details.fixture';
 
@@ -77,8 +81,15 @@ describe('CalendarEventDetails', () => {
   let confirmation: { confirm: Mock<(data: unknown) => Observable<string | undefined>> };
   let notifications: { showSuccess: Mock<(message: string) => void> };
   let navigations: string[];
+  const generated = new File(['png'], 'image.png', { type: 'image/png' });
+  const createImage = vi.fn(() => of({id:'image'}));
+  const getImageContent = vi.fn(() => of(generated));
+  const listTemplates = vi.fn(() => of([{ id: 't1', name: 'Weekly stream' }]));
 
   beforeEach(() => {
+    createImage.mockClear();
+    getImageContent.mockClear();
+    listTemplates.mockClear();
     service = {
       create: vi.fn(),
       getById: vi.fn(),
@@ -128,6 +139,171 @@ describe('CalendarEventDetails', () => {
       backLink().compareDocumentPosition(fixture.nativeElement.querySelector('h1')) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it('shows stored thumbnail details and keeps delete available if the image fails to display', async () => {
+    const thumbnail = testCalendarEventThumbnail();
+    service.getById.mockReturnValue(of(testCalendarEventDetails({ thumbnail })));
+    service.getThumbnail.mockReturnValue(of(new Blob(['png'], { type: 'image/png' })));
+    service.deleteThumbnail.mockReturnValue(of(undefined));
+    createComponent(calendarEventId);
+    await fixture.whenStable();
+    const editor: HTMLElement = fixture.nativeElement.querySelector('app-thumbnail-editor');
+    const preview = editor.querySelector('app-thumbnail-preview')!;
+    expect(preview.textContent).toContain('stream.png');
+    expect(preview.textContent).toContain('1280 x 720');
+    preview.querySelector('img')!.dispatchEvent(new Event('error'));
+    await fixture.whenStable();
+    expect(preview.textContent).toContain('could not be displayed');
+    preview.querySelector('button')!.click();
+    await fixture.whenStable();
+    expect(service.deleteThumbnail).toHaveBeenCalledWith(calendarEventId);
+    expect(editor.querySelector('app-thumbnail-preview')).toBeNull();
+    expect(editor.textContent).toContain('Add thumbnail');
+  });
+
+  it('keeps the selected thumbnail when visiting the template picker', async () => {
+    createComponent();
+    await fixture.whenStable();
+
+    const editor: HTMLElement = fixture.nativeElement.querySelector('app-thumbnail-editor');
+    const [upload, tempics] = editor.querySelectorAll<HTMLElement>('[role="tab"]');
+    expect(textContent(upload)).toBe('Upload image');
+    expect(upload.getAttribute('aria-selected')).toBe('true');
+    expect(textContent(tempics)).toBe('Generate');
+    expect(listTemplates).not.toHaveBeenCalled();
+
+    const file = new File(['image'], 'poster.png', { type: 'image/png' });
+    const input = editor.querySelector<HTMLInputElement>('input[type="file"]')!;
+    Object.defineProperty(input, 'files', { value: { item: () => file } });
+    input.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+
+    tempics.click();
+    await fixture.whenStable();
+    expect(tempics.getAttribute('aria-selected')).toBe('true');
+    const panel = editor.querySelector(`[id="${tempics.getAttribute('aria-controls')}"]`);
+    await expect.poll(() => panel?.querySelector('app-thumbnail-generator app-select')).toBeTruthy();
+    expect(listTemplates).toHaveBeenCalledTimes(1);
+    expect(panel?.textContent).toContain('Template name');
+    expect(panel?.querySelector('[role="combobox"]')?.textContent?.trim()).toBe('');
+
+    upload.click();
+    await expect
+      .poll(() => textContent(editor.querySelector('.thumbnail-file-name')))
+      .toBe(file.name);
+    const preview = editor.querySelector('app-thumbnail-preview')!;
+    expect(preview.textContent).toContain('5 bytes');
+    expect(preview.textContent).toContain('Choose different image');
+    preview.querySelector<HTMLButtonElement>('.thumbnail-clear-button button')!.click();
+    await fixture.whenStable();
+    expect(editor.querySelector('app-thumbnail-preview')).toBeNull();
+    expect(service.uploadThumbnail).not.toHaveBeenCalled();
+  });
+
+  it('releases the event mutation lock when leaving Generate during a render', async () => {
+    const pending = new Subject<{ id: string }>();
+    createImage.mockReturnValueOnce(pending);
+    createComponent();
+    await fixture.whenStable();
+    const editor: HTMLElement = fixture.nativeElement.querySelector('app-thumbnail-editor');
+    const [upload, tempics] = editor.querySelectorAll<HTMLElement>('[role="tab"]');
+    tempics.click();
+    await expect.poll(() => editor.querySelector('app-template-picker app-select')).toBeTruthy();
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ ancestor: 'app-thumbnail-generator' }),
+    );
+    await select.clickOptions({ text: 'Weekly stream' });
+    editor.querySelector<HTMLButtonElement>('app-button.generate button')!.click();
+    await fixture.whenStable();
+    expect(pending.observed).toBe(true);
+    upload.click();
+    await expect.poll(() => pending.observed).toBe(false);
+    await expect
+      .poll(() => editor.querySelector<HTMLButtonElement>('app-file-button button')?.disabled)
+      .toBe(false);
+    expect(getImageContent).not.toHaveBeenCalled();
+  });
+
+  it.each([false, true])(
+    'accepts a generated PNG only on explicit action (edit = %s)',
+    async (edit) => {
+      service.getById.mockReturnValue(of(testCalendarEventDetails()));
+      service.uploadThumbnail
+        .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 503 })))
+        .mockReturnValue(of({ fileName: 'image.png', sizeBytes: 3, width: 1280, height: 720 }));
+      createComponent(edit ? calendarEventId : null);
+      await fixture.whenStable();
+      const editor: HTMLElement = fixture.nativeElement.querySelector('app-thumbnail-editor');
+      const [upload, tempics] = editor.querySelectorAll<HTMLElement>('[role="tab"]');
+      tempics.click();
+      await expect
+        .poll(() => editor.querySelector('app-thumbnail-generator app-select'))
+        .toBeTruthy();
+      const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+        MatSelectHarness.with({ ancestor: 'app-thumbnail-generator' }),
+      );
+      await select.clickOptions({ text: 'Weekly stream' });
+      expect(createImage).not.toHaveBeenCalled();
+      editor.querySelector<HTMLButtonElement>('app-thumbnail-generator button')!.click();
+      await fixture.whenStable();
+      expect(createImage).toHaveBeenCalledWith('t1', [], false);
+      expect(getImageContent).toHaveBeenCalledWith('image', false);
+      const image = editor.querySelector<HTMLImageElement>('app-generated-preview img')!;
+      expect(editor.querySelector('app-generated-preview button')).toBeNull();
+      image.dispatchEvent(new Event('load'));
+      await fixture.whenStable();
+      expect(service.uploadThumbnail).not.toHaveBeenCalled();
+      const accept = editor.querySelector<HTMLButtonElement>('app-generated-preview button')!;
+      expect(accept.textContent).toContain(edit ? 'Upload thumbnail' : 'Use thumbnail');
+      accept.click();
+      await fixture.whenStable();
+      await expect.poll(() => upload.getAttribute('aria-selected')).toBe('true');
+      if (edit) {
+        expect(service.uploadThumbnail).toHaveBeenCalledWith(calendarEventId, generated);
+        await expect.poll(() => editor.querySelector('.thumbnail-retry button')).toBeTruthy();
+        editor.querySelector<HTMLButtonElement>('.thumbnail-retry button')!.click();
+        await fixture.whenStable();
+        expect(service.uploadThumbnail).toHaveBeenCalledTimes(2);
+        expect(service.uploadThumbnail).toHaveBeenLastCalledWith(calendarEventId, generated);
+        expect(editor.querySelector('.thumbnail-retry')).toBeNull();
+        expect(getImageContent).toHaveBeenCalledTimes(1);
+      } else {
+        await expect
+          .poll(() => editor.querySelector('.thumbnail-file-name')?.textContent)
+          .toContain('image.png');
+        expect(service.uploadThumbnail).not.toHaveBeenCalled();
+      }
+      expect(createImage).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it('previews an oversized PNG without offering acceptance and revokes the URL on exit', async () => {
+    const file = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'large.png', {
+      type: 'image/png',
+    });
+    getImageContent.mockReturnValueOnce(of(file));
+    createComponent();
+    await fixture.whenStable();
+    const editor: HTMLElement = fixture.nativeElement.querySelector('app-thumbnail-editor');
+    const [upload, tempics] = editor.querySelectorAll<HTMLElement>('[role="tab"]');
+    tempics.click();
+    await expect
+      .poll(() => editor.querySelector('app-thumbnail-generator app-select'))
+      .toBeTruthy();
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ ancestor: 'app-thumbnail-generator' }),
+    );
+    await select.clickOptions({ text: 'Weekly stream' });
+    editor.querySelector<HTMLButtonElement>('app-thumbnail-generator button')!.click();
+    await fixture.whenStable();
+    editor.querySelector('app-generated-preview img')!.dispatchEvent(new Event('load'));
+    await fixture.whenStable();
+    expect(editor.textContent).toContain('exceeds 2 MB');
+    expect(editor.querySelector('app-generated-preview button')).toBeNull();
+    upload.click();
+    await expect.poll(() => vi.mocked(URL.revokeObjectURL).mock.calls.length).toBe(1);
+    expect(service.uploadThumbnail).not.toHaveBeenCalled();
   });
 
   it('reveals validation errors instead of creating an invalid event', async () => {
@@ -400,6 +576,7 @@ describe('CalendarEventDetails', () => {
         provideLuxonDateAdapter(testDateFormats),
         { provide: CalendarEventsService, useValue: service },
         { provide: EventTextFieldsService, useValue: eventTextFields },
+        { provide: TempicsService, useValue: { configured: true, listTemplates, listParameters: () => of([]), createImage, getImageContent } },
         { provide: ConfirmationDialogService, useValue: confirmation },
         { provide: NotificationService, useValue: notifications },
         { provide: ActivatedRoute, useValue: routeWithId(id) },

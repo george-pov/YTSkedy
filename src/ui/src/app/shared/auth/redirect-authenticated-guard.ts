@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, UrlTree } from '@angular/router';
 
-import { AuthFacade } from './auth-facade';
+import { AuthService } from './auth-service';
 
 /**
  * Bounces already-authenticated visitors away from public landing routes
@@ -10,7 +10,7 @@ import { AuthFacade } from './auth-facade';
  * focused on rendering and removes per-page redirect tests.
  */
 export const redirectAuthenticatedGuard: CanActivateFn = (): boolean | UrlTree => {
-  const auth = inject(AuthFacade);
+  const auth = inject(AuthService);
   const router = inject(Router);
 
   if (auth.isAuthenticated()) {

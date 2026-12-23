@@ -3,6 +3,10 @@
   "api": {
     "baseUrl": "http://localhost:7087/"
   },
+  "tempics": {
+    "apiBaseUrl": "http://localhost:7159/api",
+    "renderScope": "api://<tempics-api-app-id-uri-or-guid>/Images.Render"
+  },
   "auth": {
     "clientId": "<spa-app-client-id-guid>",
     "authority": "https://<tenantSubdomain>.ciamlogin.com/<tenant-id-guid>/v2.0",

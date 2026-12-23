@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { FakeAuthFacade } from './fake-auth-facade';
+import { FakeAuthService } from './fake-auth-service';
 import { UserIdentity } from './user-identity';
 
-describe('FakeAuthFacade', () => {
+describe('FakeAuthService', () => {
   it('starts unauthenticated by default', () => {
-    const fake = new FakeAuthFacade();
+    const fake = new FakeAuthService();
 
     expect(fake.isAuthenticated()).toBe(false);
   });
 
   it('records signIn calls and becomes authenticated', async () => {
-    const fake = new FakeAuthFacade();
+    const fake = new FakeAuthService();
 
     await fake.signIn('/calendar-events');
     await fake.signIn();
@@ -21,7 +21,7 @@ describe('FakeAuthFacade', () => {
   });
 
   it('records signOut and becomes unauthenticated', async () => {
-    const fake = new FakeAuthFacade({ authenticated: true });
+    const fake = new FakeAuthService({ authenticated: true });
 
     await fake.signOut();
 
@@ -30,7 +30,7 @@ describe('FakeAuthFacade', () => {
   });
 
   it('returns the configured token from acquireApiToken', async () => {
-    const fake = new FakeAuthFacade({ apiToken: 'token-abc' });
+    const fake = new FakeAuthService({ apiToken: 'token-abc' });
 
     const token = await fake.acquireApiToken(['scope.a', 'scope.b']);
 
@@ -39,7 +39,7 @@ describe('FakeAuthFacade', () => {
   });
 
   it('throws the configured error when acquireApiToken is rigged to fail', async () => {
-    const fake = new FakeAuthFacade({
+    const fake = new FakeAuthService({
       apiTokenError: new Error('rigged failure'),
     });
 
@@ -47,20 +47,20 @@ describe('FakeAuthFacade', () => {
   });
 
   it('returns a default identity', () => {
-    const fake = new FakeAuthFacade();
+    const fake = new FakeAuthService();
 
     expect(fake.getUserIdentity()).toEqual({ name: 'Jane Doe' });
   });
 
   it('returns the configured identity', () => {
     const identity: UserIdentity = { givenName: 'Ada', familyName: 'Lovelace' };
-    const fake = new FakeAuthFacade({ identity });
+    const fake = new FakeAuthService({ identity });
 
     expect(fake.getUserIdentity()).toEqual(identity);
   });
 
   it('returns null when identity is explicitly null', () => {
-    const fake = new FakeAuthFacade({ identity: null });
+    const fake = new FakeAuthService({ identity: null });
 
     expect(fake.getUserIdentity()).toBeNull();
   });

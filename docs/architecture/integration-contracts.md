@@ -32,7 +32,7 @@ request, response, status code, and manual check details belong in
 | Template CRUD and template-token reads | Azure Functions API | `Templates` page and template editor clients | [`../api/http/templates.md`](../api/http/templates.md) |
 | Browser routes, page orchestration, and client interaction state | Angular UI | Browser users and API contract consumers checking UI behavior | [`../ui/routes.md`](../ui/routes.md) |
 | Runtime browser configuration | Deployment environment serving `app-config.json` | Angular config loader and typed API clients | [`../ui/architecture/runtime-configuration.md`](../ui/architecture/runtime-configuration.md) |
-| Bearer-token authentication and authorization | Entra External ID plus API worker middleware | Angular `AuthFacade`, bearer interceptor, and manual clients | This document and [`../api/configuration.md`](../api/configuration.md) |
+| Bearer-token authentication and authorization | Entra External ID plus API worker middleware | Angular `AuthService`, bearer interceptor, and manual clients | This document and [`../api/configuration.md`](../api/configuration.md) |
 | Scheduling instants and time-zone interpretation | Backend API | Angular UI and external provider adapters | This document and [`../api/http/calendar-events.md`](../api/http/calendar-events.md) |
 | Application persistence shape | API infrastructure adapters | API application code; UI only through HTTP projections | [`../api/persistence.md`](../api/persistence.md) |
 | External provider publishing and cleanup | API application ports and infrastructure adapters | HTTP publish and publication-delete routes | [`../api/http/platform-publications.md`](../api/http/platform-publications.md) and [`../api/operations/`](../api/operations/) |
@@ -138,7 +138,7 @@ When a frontend-backend contract changes, update:
 
 ## Authentication And Authorization
 
-Protected API calls cross an authentication boundary enforced in the Azure
+Protected YTSkedy API calls cross an authentication boundary enforced in the Azure
 Functions worker pipeline, not the Functions host key check.
 
 - Every protected call must send `Authorization: Bearer <token>` with a
@@ -152,10 +152,10 @@ Functions worker pipeline, not the Functions host key check.
 - Required app role on every protected endpoint:
   `CalendarEvents.Operator` in the `roles` claim.
 - Frontend access tokens are obtained through MSAL via the YTSkedy-owned
-  `AuthFacade`. A YTSkedy-owned HTTP interceptor attaches the bearer header for
+  `AuthService`. A YTSkedy-owned HTTP interceptor attaches the bearer header for
   protected URLs.
 - `MsalGuard` and `MsalInterceptor` are not the public app boundary. Consumers
-  depend on the YTSkedy facade so MSAL stays a swappable adapter.
+  depend on the YTSkedy auth service so MSAL stays a swappable adapter.
 - Function keys (`x-functions-key`) are not accepted on protected endpoints and
   must not appear in frontend code, runtime config, or tracked `.http` files.
 
@@ -174,6 +174,31 @@ API is configured in Azure Functions platform CORS and managed manually; `401`
 and `403` behavior stays API-owned. See
 [`../api/configuration.md`](../api/configuration.md) for the CORS model and
 tenant validation constraints.
+
+### Tempics Thumbnail Generation
+
+The optional thumbnail generator calls Tempics directly through a separate
+typed client. The delegated token is limited in the browser to these four
+operations on the configured Tempics API.
+
+The picker reads `GET templates` and `GET templates/{templateId}/parameters`.
+Both responses contain an `items` array. Templates supply `id` and `name`.
+Parameters supply the case-sensitive `name` and `parameterType` (`text` or
+`image`). Tempics identifies the owner from the token.
+
+An explicit generation sends multipart `POST images` with `templateId`, optional
+`text` (a JSON object keyed by parameter name) and a file part named for each
+image parameter. No event fields are included automatically. Tempics retains
+the PNG even if the user discards the preview. The response `id` selects
+`GET images/{id}/content` for preview. Acceptance passes those PNG bytes
+through the existing event thumbnail workflow. Retrying the preview only
+repeats the read. Generation is never automatically retried.
+
+The two APIs have distinct origins, audiences and scopes. MSAL uses the active
+account for each. A Tempics GET 401 triggers one forced token refresh and read retry.
+Interaction requires a user-initiated popup for the same account. Tempics errors
+stay in the editor and do not trigger the YTSkedy sign-in redirect.
+See [Tempics setup](../ui/operations/tempics.md).
 
 ## Scheduling Time
 

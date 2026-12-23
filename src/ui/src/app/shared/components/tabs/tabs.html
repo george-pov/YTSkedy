@@ -1,0 +1,9 @@
+<mat-tab-group [(selectedIndex)]="selectedIndex" [aria-label]="label()" [mat-stretch-tabs]="false">
+  @for (tab of tabs(); track tab) {
+    <mat-tab [label]="tab.label()">
+      <ng-template matTabContent>
+        <ng-container [ngTemplateOutlet]="tab.template" />
+      </ng-template>
+    </mat-tab>
+  }
+</mat-tab-group>

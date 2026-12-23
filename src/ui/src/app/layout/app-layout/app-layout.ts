@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-import { AuthFacade } from 'src/app/shared/auth/auth-facade';
+import { AuthService } from 'src/app/shared/auth/auth-service';
 import {
   toUserBadgeView,
   UserBadgeView,
@@ -20,7 +20,7 @@ import { UserBadge } from 'src/app/shared/components/user-badge/user-badge';
   styleUrl: './app-layout.scss',
 })
 export class AppLayout {
-  private readonly auth = inject(AuthFacade);
+  private readonly auth = inject(AuthService);
 
   protected readonly navItems: readonly ToolbarNavItem[] = [
     { label: 'Calendar', link: '/calendar-events' },

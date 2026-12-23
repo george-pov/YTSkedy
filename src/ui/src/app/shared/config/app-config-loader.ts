@@ -1,7 +1,7 @@
 import { DOCUMENT } from '@angular/common';
 import { inject, Injectable } from '@angular/core';
 
-import { AppConfig, AuthConfig } from './app-config';
+import { AppConfig, AuthConfig, TempicsConfig } from './app-config';
 
 const configPath = 'config/app-config.json';
 
@@ -53,7 +53,61 @@ export function parseAppConfig(value: unknown): AppConfig {
       baseUrl: normalizeApiBaseUrl(baseUrl),
     },
     auth,
+    tempics: parseTempicsConfig(value['tempics'], baseUrl, auth),
   };
+}
+
+// A missing or invalid optional integration must not block normal event editing.
+function parseTempicsConfig(
+  value: unknown,
+  baseUrl: string,
+  auth: AuthConfig,
+): TempicsConfig | undefined {
+  if (!isRecord(value)) {
+    return undefined;
+  }
+
+  const apiBaseUrl = value['apiBaseUrl'];
+  const scope = value['renderScope'];
+  if (typeof apiBaseUrl !== 'string' || typeof scope !== 'string') {
+    return undefined;
+  }
+
+  const renderScope = scope.trim();
+  if (
+    !isTempicsScope(renderScope, auth) ||
+    !URL.canParse(apiBaseUrl) ||
+    !URL.canParse(baseUrl)
+  ) {
+    return undefined;
+  }
+
+  const url = new URL(apiBaseUrl);
+  const local =
+    url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+  if (
+    (url.protocol !== 'https:' && !local) ||
+    url.username ||
+    url.password ||
+    url.search ||
+    url.hash ||
+    url.origin === new URL(baseUrl).origin
+  ) {
+    return undefined;
+  }
+
+  return { apiBaseUrl: normalizeApiBaseUrl(url.href), renderScope };
+}
+
+function isTempicsScope(scope: string, auth: AuthConfig): boolean {
+  if (!/^(api|https):\/\/[^\s?#@<>]+\/Images\.Render$/.test(scope) || !URL.canParse(scope)) {
+    return false;
+  }
+
+  const resource = (uri: string) => uri.slice(0, uri.lastIndexOf('/')).toLowerCase();
+  return [auth.calendarEventsReadScope, auth.calendarEventsWriteScope].every(
+    (calendarScope) => resource(scope) !== resource(calendarScope),
+  );
 }
 
 export function normalizeApiBaseUrl(baseUrl: string): string {

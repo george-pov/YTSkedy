@@ -108,6 +108,7 @@ export class CalendarEventDetailsState {
       (): boolean =>
         this._isSubmitting() ||
         this._isDeleting() ||
+        this.thumbnailEditor.isGenerating() ||
         this.thumbnailEditor.isUploading() ||
         this.thumbnailEditor.isDeleting(),
     );

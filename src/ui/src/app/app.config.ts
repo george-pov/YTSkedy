@@ -23,7 +23,7 @@ import { MatDateFormats } from '@angular/material/core';
 import { provideLuxonDateAdapter } from '@angular/material-luxon-adapter';
 
 import { routes } from './app.routes';
-import { AuthFacade, MsalAuthFacade } from './shared/auth/auth-facade';
+import { AuthService, MsalAuthService } from './shared/auth/auth-service';
 import { bearerTokenInterceptor } from './shared/auth/bearer-token-interceptor';
 import { APP_CONFIG, AppConfig } from './shared/config/app-config';
 import { AppConfigLoader } from './shared/config/app-config-loader';
@@ -95,7 +95,7 @@ export const appConfig: ApplicationConfig = {
     },
     MsalService,
     MsalBroadcastService,
-    { provide: AuthFacade, useClass: MsalAuthFacade },
+    { provide: AuthService, useClass: MsalAuthService },
     provideAppInitializer(async () => {
       // Bootstrap ordering:
       //   1. Capture the injector + load runtime config synchronously
@@ -134,7 +134,7 @@ export const appConfig: ApplicationConfig = {
       }
 
       // If we just returned from an Entra redirect that carried a state
-      // payload (a returnUrl set by AuthFacade.signIn or the
+      // payload (a returnUrl set by AuthService.signIn or the
       // authenticatedGuard), navigate there now. Without this, the
       // user lands on the redirectUri (`/`) and the home page bounces
       // them to /calendar-events instead of restoring their original

@@ -124,6 +124,8 @@ After the complete replacement package exists locally, the workflow clears the
 static website and uploads in this order:
 
 1. Versioned JavaScript, CSS, and assets with long-lived cache headers.
+   The [Tempics sign-in callback](tempics.md) uses fixed filenames
+   `tempics-redirect.html` and `tempics-redirect.js` with no-store headers.
 2. `config/app-config.json` with no-cache headers.
 3. `index.html` with no-cache headers, uploaded last.
 

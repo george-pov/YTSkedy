@@ -1,0 +1,26 @@
+@if (parameters.error(); as error) {
+  <app-tempics-load-error [error]="error" (retry)="retry($event)">
+    Could not load template parameters.
+  </app-tempics-load-error>
+} @else if (parameters.isLoading()) {
+  <app-progress-bar label="Loading template parameters" />
+} @else {
+  <div class="app-grid">
+    @for (field of fields; track field) {
+      @let row = field().value();
+      @switch (row.parameterType) {
+        @case ('text') {
+          <app-input [field]="field.text" [label]="row.name" showCharacterCount />
+        }
+        @case ('image') {
+          <app-image-parameter [label]="row.name" [field]="field.file" />
+        }
+        @default {
+          <app-alert variant="error">Unsupported parameter type for {{ row.name }}.</app-alert>
+        }
+      }
+    } @empty {
+      <p>This template has no parameters.</p>
+    }
+  </div>
+}

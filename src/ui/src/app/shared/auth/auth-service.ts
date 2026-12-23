@@ -1,6 +1,7 @@
-import { inject, Injectable } from '@angular/core';
+import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import {
+  AccountInfo,
   AuthenticationResult,
   InteractionRequiredAuthError,
 } from '@azure/msal-browser';
@@ -10,17 +11,22 @@ import { clearRecoveryFlag } from './auth-recovery';
 import { trimToUndefined } from './trim-to-undefined';
 import { UserIdentity } from './user-identity';
 
-export abstract class AuthFacade {
+export type TempicsTokenMode = 'silent' | 'refresh' | 'popup';
+export class TempicsSignInRequired extends Error {}
+
+export abstract class AuthService {
   abstract isAuthenticated(): boolean;
   abstract signIn(returnUrl?: string): Promise<void>;
   abstract signOut(): Promise<void>;
   abstract acquireApiToken(scopes: string[]): Promise<string>;
+  abstract acquireTempicsToken(scope: string, mode: TempicsTokenMode): Promise<string>;
   abstract getUserIdentity(): UserIdentity | null;
 }
 
 @Injectable()
-export class MsalAuthFacade extends AuthFacade {
+export class MsalAuthService extends AuthService {
   private readonly msal = inject(MsalService);
+  private readonly document = inject(DOCUMENT);
 
   isAuthenticated(): boolean {
     return this.msal.instance.getActiveAccount() !== null;
@@ -65,10 +71,7 @@ export class MsalAuthFacade extends AuthFacade {
   }
 
   async acquireApiToken(scopes: string[]): Promise<string> {
-    const account = this.msal.instance.getActiveAccount();
-    if (account === null) {
-      throw new Error('Cannot acquire API token without an active account.');
-    }
+    const account = this.requireActiveAccount();
 
     try {
       const result = await firstValueFrom(
@@ -88,12 +91,72 @@ export class MsalAuthFacade extends AuthFacade {
     }
   }
 
+  // Never redirect away from an event draft to sign in to the optional API.
+  async acquireTempicsToken(scope: string, mode: TempicsTokenMode): Promise<string> {
+    const account = this.requireActiveAccount();
+    const result = await this.requestTempicsToken(account, scope, mode);
+
+    this.ensureSameAccount(account, result);
+    return this.extractAccessToken(result);
+  }
+
+  private requireActiveAccount(): AccountInfo {
+    const account = this.msal.instance.getActiveAccount();
+    if (!account) {
+      throw new Error('No active account.');
+    }
+
+    return account;
+  }
+
+  private async requestTempicsToken(
+    account: AccountInfo,
+    scope: string,
+    mode: TempicsTokenMode,
+  ): Promise<AuthenticationResult> {
+    const request = {
+      account,
+      scopes: [scope],
+      redirectUri: new URL('tempics-redirect.html', this.document.baseURI).href,
+    };
+
+    try {
+      if (mode === 'popup') {
+        return await firstValueFrom(this.msal.acquireTokenPopup(request));
+      }
+
+      return await firstValueFrom(
+        this.msal.acquireTokenSilent({ ...request, forceRefresh: mode === 'refresh' }),
+      );
+    } catch (error) {
+      if (mode === 'popup' || error instanceof InteractionRequiredAuthError) {
+        throw new TempicsSignInRequired();
+      }
+      throw error;
+    }
+  }
+
+  private ensureSameAccount(account: AccountInfo, result: AuthenticationResult): void {
+    const activeAccount = this.msal.instance.getActiveAccount();
+    if (!sameAccount(account, result.account) || !sameAccount(account, activeAccount)) {
+      throw new TempicsSignInRequired();
+    }
+  }
+
   private extractAccessToken(result: AuthenticationResult): string {
     if (result.accessToken.length === 0) {
       throw new Error('MSAL returned an empty access token.');
     }
     return result.accessToken;
   }
+}
+
+function sameAccount(expected: AccountInfo, actual: AccountInfo | null): boolean {
+  return (
+    actual?.homeAccountId === expected.homeAccountId &&
+    actual.tenantId === expected.tenantId &&
+    actual.localAccountId === expected.localAccountId
+  );
 }
 
 function claimString(

@@ -3,6 +3,12 @@ import { InjectionToken } from '@angular/core';
 export interface AppConfig {
   api: ApiConfig;
   auth: AuthConfig;
+  tempics?: TempicsConfig;
+}
+
+export interface TempicsConfig {
+  apiBaseUrl: string;
+  renderScope: string;
 }
 
 export interface ApiConfig {

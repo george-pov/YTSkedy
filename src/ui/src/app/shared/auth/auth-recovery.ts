@@ -1,5 +1,5 @@
 // Single-shot guard against 401-driven sign-in loops. Owned here (not in
-// the interceptor) so the facade can clear it on explicit sign-out;
+// the interceptor) so the auth service can clear it on explicit sign-out;
 // otherwise a same-tab sign-out / sign-in cycle would suppress the next
 // legitimate 401-driven recovery.
 const RECOVERY_FLAG_KEY = 'ytskedy.auth.recoveryInProgress';

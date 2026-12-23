@@ -1,0 +1,14 @@
+<app-lab-page titleId="tabs-lab-title" title="Tabs">
+  <app-lab-example titleId="tabs-basic-example-title" title="Basic">
+    @defer (on immediate) {
+      <app-tabs label="Stream library">
+        <ng-template appTab="Drafts">
+          <p>Two drafts are ready for review.</p>
+        </ng-template>
+        <ng-template appTab="Published">
+          <p>Five streams have been published.</p>
+        </ng-template>
+      </app-tabs>
+    }
+  </app-lab-example>
+</app-lab-page>
