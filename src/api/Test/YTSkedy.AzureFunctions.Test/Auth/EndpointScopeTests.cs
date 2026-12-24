@@ -36,6 +36,7 @@ public sealed class EndpointScopeTests
         new(typeof(TemplatesApi), nameof(TemplatesApi.UpdateTemplateAsync), "UpdateTemplate", "CalendarEvents.Write"),
         new(typeof(TemplatesApi), nameof(TemplatesApi.DeleteTemplateAsync), "DeleteTemplate", "CalendarEvents.Write"),
         new(typeof(TemplatesApi), nameof(TemplatesApi.ListTemplateTokensAsync), "ListTemplateTokens", "CalendarEvents.Read"),
+        new(typeof(TemplateTokenValuesApi), nameof(TemplateTokenValuesApi.GetTemplateTokenValuesAsync), "GetTemplateTokenValues", "CalendarEvents.Read"),
         new(typeof(CalendarEventDefaultsApi), nameof(CalendarEventDefaultsApi.GetAsync), "GetCalendarEventDefaults", "CalendarEvents.Read"),
         new(typeof(CalendarEventDefaultsApi), nameof(CalendarEventDefaultsApi.UpdateAsync), "UpdateCalendarEventDefaults", "CalendarEvents.Write")
     ];

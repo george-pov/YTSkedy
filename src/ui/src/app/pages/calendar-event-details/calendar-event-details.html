@@ -86,7 +86,11 @@
           </div>
         </fieldset>
 
-        <app-thumbnail-editor [state]="state.thumbnailEditor" [isEditMode]="state.isEditMode" />
+        <app-thumbnail-editor
+          [state]="state.thumbnailEditor"
+          [eventDraft]="state.draft.model()"
+          [isEditMode]="state.isEditMode"
+        />
 
         @if (state.isEditMode) {
           <section class="section" aria-labelledby="platforms-heading">

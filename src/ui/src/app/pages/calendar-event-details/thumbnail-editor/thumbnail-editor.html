@@ -3,7 +3,7 @@
 
   <app-tabs [(selectedIndex)]="sourceIndex" label="Thumbnail source">
     <ng-template appTab="Upload image">
-      <div class="app-grid app-pt-4">
+      <div class="app-grid app-pt-4 app-px-1 app-pb-2">
         @let editor = state();
 
         @if (editor.errorMessage(); as message) {
@@ -101,6 +101,7 @@
         <app-alert variant="info">This event no longer allows thumbnail changes.</app-alert>
       } @else {
         <app-thumbnail-generator
+          [eventDraft]="eventDraft()"
           [disabled]="!state().canMutate()"
           [(isGenerating)]="state().isGenerating"
           [isEditMode]="isEditMode()"

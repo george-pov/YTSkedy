@@ -20,6 +20,7 @@ import { TempicsSignInRequired } from 'src/app/shared/auth/auth-service';
 import { Alert } from 'src/app/shared/components/alert/alert';
 import { Button } from 'src/app/shared/components/button/button';
 
+import type { CalendarEventDetailsModel } from '../../calendar-event-details.form';
 import { GeneratedPreview } from './generated-preview';
 import { TemplateParameters } from './template-parameters/template-parameters';
 import { TemplatePicker } from './template-picker/template-picker';
@@ -42,6 +43,7 @@ type GenerationResult =
 })
 export class ThumbnailGenerator implements OnDestroy {
   readonly disabled = input(false);
+  readonly eventDraft = input<CalendarEventDetailsModel>();
   readonly isGenerating = model(false);
   readonly isEditMode = input(false);
   readonly accepted = output<File>();

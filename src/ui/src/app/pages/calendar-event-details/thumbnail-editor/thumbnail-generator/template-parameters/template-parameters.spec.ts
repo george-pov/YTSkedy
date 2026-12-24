@@ -2,20 +2,54 @@ import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 
+import { TemplatesService } from 'src/app/shared/api/templates/templates-service';
 import { TempicsService } from 'src/app/shared/api/tempics/tempics-service';
 import { TempicsSignInRequired } from 'src/app/shared/auth/auth-service';
 import { TemplateParameters } from './template-parameters';
 
 describe('TemplateParameters', () => {
-  function create(listParameters: ReturnType<typeof vi.fn>) {
+  const getTemplateTokenValues = vi.fn().mockReturnValue(of({}));
+
+  function create(listParameters: ReturnType<typeof vi.fn>, date = '') {
     TestBed.configureTestingModule({
-      providers: [{ provide: TempicsService, useValue: { listParameters } }],
+      providers: [
+        { provide: TempicsService, useValue: { listParameters } },
+        { provide: TemplatesService, useValue: { getTemplateTokenValues } },
+      ],
     });
     const fixture = TestBed.createComponent(TemplateParameters);
     fixture.componentRef.setInput('templateId', 'weekly');
+    fixture.componentRef.setInput('eventDraft', {
+      start: { date },
+      texts: [{ fieldKey: 'text1', value: 'Event invitation' }],
+    });
     fixture.detectChanges();
     return fixture;
   }
+
+  it('requests text values even without a date', async () => {
+    getTemplateTokenValues.mockReturnValueOnce(of({ text1: 'Resolved invitation' }));
+    const fixture = create(vi.fn().mockReturnValue(of([{ name: 'text1', parameterType: 'text' }])));
+    await fixture.whenStable();
+    expect(getTemplateTokenValues).toHaveBeenCalledWith({
+      start: { date: null },
+      texts: [{ fieldKey: 'text1', value: 'Event invitation' }],
+    });
+    expect(fixture.nativeElement.querySelector('input').value).toBe('Resolved invitation');
+  });
+
+  it('keeps manual entry available if token lookup fails', async () => {
+    getTemplateTokenValues.mockReturnValueOnce(throwError(() => new Error('unavailable')));
+    const listParameters = vi.fn().mockReturnValue(of([
+      { name: 'text1', parameterType: 'text' },
+      { name: 'longDateEn', parameterType: 'text' },
+    ]));
+    const fixture = create(listParameters, '2026-06-05');
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    expect(Array.from(root.querySelectorAll('input'), (input) => input.value))
+      .toEqual(['', '']);
+  });
 
   it('cancels pending requests on template change and destruction', () => {
     const first = new Subject();

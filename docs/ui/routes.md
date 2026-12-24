@@ -90,8 +90,14 @@ navigation.
 
 On both create and edit, Thumbnail opens on Upload image. Opening Generate
 loads the signed-in user's [Tempics templates](operations/tempics.md) when
-configured. Selecting a template loads its text and image fields. Changing
-templates clears those inputs. Generate thumbnail sends the completed inputs
+configured. Selecting a template resets its inputs and prefills editable text
+parameters from current event values when the parameter name exactly matches
+an event field key or a [built-in date token](../api/http/templates.md#list-template-tokens),
+including case. The UI sends the draft's start fields and text key/value pairs to the
+[template token values endpoint](../api/http/templates.md#resolve-template-token-values).
+Without a date, event text still prefills. If the lookup fails, text inputs
+remain blank and editable. Unmatched fields and image inputs start empty.
+Generate thumbnail sends the completed inputs
 to Tempics and saves a new PNG there. Editing inputs invalidates the preview.
 Switching sources discards the preview and leaves the Tempics image intact.
 Only PNGs up to 2 MB can be accepted. On create, Use thumbnail stages the

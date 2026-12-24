@@ -41,6 +41,22 @@ describe('TemplatesService', () => {
     http.verify();
   });
 
+  it('posts the draft to resolve template token values', () => {
+    const draft = {
+      start: { date: '2026-06-05', time: '23:30', timeZoneId: 'America/Vancouver' },
+      texts: [{ fieldKey: 'text1', value: 'Event invitation' }],
+    };
+    service.getTemplateTokenValues(draft).subscribe((values) => {
+      expect(values).toEqual({ longDateEn: 'server value' });
+    });
+    const request = http.expectOne(
+      'https://api.example.test/api/template-tokens/values',
+    );
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(draft);
+    request.flush({ longDateEn: 'server value' });
+  });
+
   it('requests all templates and returns the envelope', () => {
     const apiResponse: TemplateListResponse = {
       templates: [

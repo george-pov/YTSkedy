@@ -5,6 +5,7 @@ import { Button } from 'src/app/shared/components/button/button';
 import { FileButton } from 'src/app/shared/components/file-button/file-button';
 import { Tab } from 'src/app/shared/components/tabs/tab';
 import { Tabs } from 'src/app/shared/components/tabs/tabs';
+import type { CalendarEventDetailsModel } from '../calendar-event-details.form';
 import { ThumbnailEditorState } from './thumbnail-editor.state';
 import { ThumbnailGenerator } from './thumbnail-generator/thumbnail-generator';
 import { ThumbnailPreview } from './thumbnail-preview/thumbnail-preview';
@@ -18,6 +19,7 @@ import { ThumbnailPreview } from './thumbnail-preview/thumbnail-preview';
 })
 export class ThumbnailEditor {
   readonly state = input.required<ThumbnailEditorState>();
+  readonly eventDraft = input.required<CalendarEventDetailsModel>();
   readonly isEditMode = input.required<boolean>();
 
   protected readonly sourceIndex = signal(0);

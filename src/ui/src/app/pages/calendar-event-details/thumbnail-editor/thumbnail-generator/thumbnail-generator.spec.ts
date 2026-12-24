@@ -4,6 +4,7 @@ import { MatSelectHarness } from '@angular/material/select/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { TemplatesService } from 'src/app/shared/api/templates/templates-service';
 import { TempicsService } from 'src/app/shared/api/tempics/tempics-service';
 import { TempicsSignInRequired } from 'src/app/shared/auth/auth-service';
 import { ThumbnailGenerator } from './thumbnail-generator';
@@ -28,6 +29,7 @@ describe('ThumbnailGenerator', () => {
   function create(): ComponentFixture<ThumbnailGenerator> {
     TestBed.configureTestingModule({
       providers: [
+        { provide: TemplatesService, useValue: { getTemplateTokenValues: vi.fn() } },
         {
           provide: TempicsService,
           useValue: {

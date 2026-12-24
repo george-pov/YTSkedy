@@ -23,6 +23,7 @@ import {
   type EventTextFieldsResponse,
   EventTextFieldsService,
 } from 'src/app/shared/api/settings/event-text-fields-service';
+import { TemplatesService } from 'src/app/shared/api/templates/templates-service';
 import { TempicsService } from 'src/app/shared/api/tempics/tempics-service';
 import { ConfirmationDialogService } from 'src/app/shared/components/confirmation-dialog/confirmation-dialog-service';
 import {
@@ -85,6 +86,8 @@ describe('CalendarEventDetails', () => {
   const createImage = vi.fn(() => of({id:'image'}));
   const getImageContent = vi.fn(() => of(generated));
   const listTemplates = vi.fn(() => of([{ id: 't1', name: 'Weekly stream' }]));
+  const listParameters = vi.fn().mockReturnValue(of([]));
+  const getTemplateTokenValues = vi.fn(() => of({ text1: 'Server title', longDateEn: 'Server date' }));
 
   beforeEach(() => {
     createImage.mockClear();
@@ -199,6 +202,44 @@ describe('CalendarEventDetails', () => {
     await fixture.whenStable();
     expect(editor.querySelector('app-thumbnail-preview')).toBeNull();
     expect(service.uploadThumbnail).not.toHaveBeenCalled();
+  });
+
+  it('prefills matching text and date tokens from the event draft on template selection', async () => {
+    listParameters.mockReturnValueOnce(of([
+      { name: 'text1', parameterType: 'text' },
+      { name: 'longDateEn', parameterType: 'text' },
+      { name: 'Text1', parameterType: 'text' },
+      { name: 'Title', parameterType: 'text' },
+      { name: 'text2', parameterType: 'image' },
+    ]));
+    createComponent();
+    await fixture.whenStable();
+    fillValidForm();
+    await fixture.whenStable();
+    const editor: HTMLElement = fixture.nativeElement.querySelector('app-thumbnail-editor');
+    editor.querySelectorAll<HTMLElement>('[role="tab"]')[1].click();
+    await expect.poll(() => editor.querySelector('app-template-picker app-select')).toBeTruthy();
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ ancestor: 'app-thumbnail-generator' }),
+    );
+    await select.clickOptions({ text: 'Weekly stream' });
+    const inputs = editor.querySelectorAll<HTMLInputElement>('app-template-parameters input');
+    expect(Array.from(inputs, (input) => input.value)).toEqual([
+      'Server title', 'Server date', '', '', '',
+    ]);
+    expect(inputs[4].type).toBe('file');
+    expect(getTemplateTokenValues).toHaveBeenCalledWith({
+      start: { date: '2999-01-01', time: '10:00', timeZoneId: 'UTC' },
+      texts: [
+        { fieldKey: 'text1', value: 'English title' },
+        { fieldKey: 'text2', value: 'English description' },
+      ],
+    });
+
+    inputs[0].value = 'Thumbnail title';
+    inputs[0].dispatchEvent(new Event('input'));
+    await fixture.whenStable();
+    expect(api().model().texts[0].value).toBe('English title');
   });
 
   it('releases the event mutation lock when leaving Generate during a render', async () => {
@@ -576,7 +617,8 @@ describe('CalendarEventDetails', () => {
         provideLuxonDateAdapter(testDateFormats),
         { provide: CalendarEventsService, useValue: service },
         { provide: EventTextFieldsService, useValue: eventTextFields },
-        { provide: TempicsService, useValue: { configured: true, listTemplates, listParameters: () => of([]), createImage, getImageContent } },
+        { provide: TemplatesService, useValue: { getTemplateTokenValues } },
+        { provide: TempicsService, useValue: { configured: true, listTemplates, listParameters, createImage, getImageContent } },
         { provide: ConfirmationDialogService, useValue: confirmation },
         { provide: NotificationService, useValue: notifications },
         { provide: ActivatedRoute, useValue: routeWithId(id) },

@@ -231,18 +231,17 @@ describe('bearerTokenInterceptor', () => {
     request.flush({ templates: [] });
   });
 
-  it('attaches a bearer token to protected template-tokens requests', async () => {
-    http.get(templateTokensUrl).subscribe();
-    await flushMicrotasks();
+  it.each([['GET', templateTokensUrl], ['POST', `${templateTokensUrl}/values`]])(
+    'attaches a bearer token to %s %s',
+    async (method, url) => {
+      http.request(method, url).subscribe();
+      await flushMicrotasks();
 
-    const request = controller.expectOne(templateTokensUrl);
-
-    expect(request.request.headers.get('Authorization')).toBe(
-      'Bearer access-token-123',
-    );
-
-    request.flush({ tokens: [] });
-  });
+      const request = controller.expectOne(url);
+      expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-123');
+      request.flush({ tokens: [] });
+    },
+  );
 
   it('leaves unprotected requests untouched and does not call the auth service', () => {
     http.get(unprotectedUrl).subscribe();

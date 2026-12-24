@@ -1,10 +1,10 @@
-<div class="app-pt-4">
+<div class="app-pt-4 app-px-1 app-pb-2">
   <app-template-picker [(templateId)]="templateId" />
   @if (templateId(); as id) {
     @let generated = result();
     <div class="app-grid app-pt-4">
       <div class="app-col-md-6">
-        <app-template-parameters #fields [templateId]="id" />
+        <app-template-parameters #fields [templateId]="id" [eventDraft]="eventDraft()" />
         @if (errorMessage(); as message) {
           <app-alert variant="error">{{ message }}</app-alert>
         }

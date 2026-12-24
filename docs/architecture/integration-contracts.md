@@ -97,7 +97,9 @@ Cross-boundary rules:
   active platform `referenceKey` values for template authoring. Preview and
   publish render from the selected calendar event's stored text snapshot and
   already-published platform external resource ids for matching reference-key
-  tokens.
+  tokens. For thumbnail prefilling, the UI posts the unsaved start and text
+  values to [template token resolution](../api/http/templates.md#resolve-template-token-values).
+  This read-only operation resolves event text and calculated date values.
 - Platform publish and publication cleanup always target an explicit platform.
   Their responses are row-level only, so clients refresh calendar event details
   when they need root event action flags after those mutations. There is no

@@ -18,6 +18,10 @@ export function templateTokensUrl(api: ApiConfig): string {
   return new URL(templateTokensPath, normalizeApiBaseUrl(api.baseUrl)).toString();
 }
 
+export function templateTokenValuesUrl(api: ApiConfig): string {
+  return `${templateTokensUrl(api)}/values`;
+}
+
 export function isTemplatesUrl(candidate: string, api: ApiConfig): boolean {
   const prefix = templatesUrl(api);
 
@@ -30,12 +34,6 @@ export function isTemplatesUrl(candidate: string, api: ApiConfig): boolean {
 }
 
 export function isTemplateTokensUrl(candidate: string, api: ApiConfig): boolean {
-  const prefix = templateTokensUrl(api);
-
-  if (!candidate.startsWith(prefix)) {
-    return false;
-  }
-
-  const tail = candidate.substring(prefix.length);
-  return tail.length === 0 || tail.startsWith('?');
+  const path = candidate.split('?')[0];
+  return path === templateTokensUrl(api) || path === templateTokenValuesUrl(api);
 }

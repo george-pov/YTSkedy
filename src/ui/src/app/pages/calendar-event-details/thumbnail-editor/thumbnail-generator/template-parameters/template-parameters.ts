@@ -8,8 +8,9 @@ import {
 } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { applyEach, form, maxLength } from '@angular/forms/signals';
-import { map } from 'rxjs';
+import { catchError, forkJoin, map, of } from 'rxjs';
 
+import { TemplatesService } from 'src/app/shared/api/templates/templates-service';
 import {
   TempicsParameter,
   TempicsService,
@@ -19,6 +20,7 @@ import { Alert } from 'src/app/shared/components/alert/alert';
 import { Input } from 'src/app/shared/components/input/input';
 import { ProgressBar } from 'src/app/shared/components/progress-bar/progress-bar';
 
+import type { CalendarEventDetailsModel } from '../../../calendar-event-details.form';
 import { TempicsLoadError } from '../tempics-load-error';
 import { ImageParameter } from './image-parameter/image-parameter';
 
@@ -35,7 +37,9 @@ interface ParameterField extends TempicsParameter {
 })
 export class TemplateParameters {
   readonly templateId = input.required<string>();
+  readonly eventDraft = input<CalendarEventDetailsModel>();
 
+  private readonly templates = inject(TemplatesService);
   private readonly tempics = inject(TempicsService);
   private readonly request = linkedSignal(() => ({
     templateId: this.templateId(),
@@ -45,10 +49,23 @@ export class TemplateParameters {
   protected readonly parameters = rxResource({
     params: this.request,
     defaultValue: [],
-    stream: ({ params }) =>
-      this.tempics
-        .listParameters(params.templateId, params.interactive)
-        .pipe(map((items) => items.map(createParameterField))),
+    stream: ({ params }) => {
+      const draft = this.eventDraft();
+      return forkJoin({
+        items: this.tempics.listParameters(params.templateId, params.interactive),
+        tokens: draft
+          ? this.templates.getTemplateTokenValues({
+              start: { ...draft.start, date: draft.start.date || null },
+              texts: draft.texts.map(({ fieldKey, value }) => ({ fieldKey, value })),
+            }).pipe(catchError(() => of({})))
+          : of({}),
+      }).pipe(
+        map(({ items, tokens }) => {
+          const values = new Map(Object.entries<string>(tokens));
+          return items.map((item) => createParameterField(item, values));
+        }),
+      );
+    },
   });
 
   private readonly values = linkedSignal(() =>
@@ -72,8 +89,12 @@ export class TemplateParameters {
   }
 }
 
-function createParameterField(parameter: TempicsParameter): ParameterField {
-  return { ...parameter, text: '', file: null };
+function createParameterField(
+  parameter: TempicsParameter,
+  tokenValues: ReadonlyMap<string, string>,
+): ParameterField {
+  const text = parameter.parameterType === 'text' ? tokenValues.get(parameter.name) : undefined;
+  return { ...parameter, text: text ?? '', file: null };
 }
 
 function toParameterValue(row: ParameterField): TempicsValue | null {

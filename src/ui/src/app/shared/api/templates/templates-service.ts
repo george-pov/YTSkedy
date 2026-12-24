@@ -2,9 +2,15 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
+import type { EventTextValue } from 'src/app/shared/api/calendar-events/calendar-events-service';
 import { APP_CONFIG } from 'src/app/shared/config/app-config';
 import type { PlatformType } from 'src/app/shared/platforms/platform-types';
-import { templateByKeyUrl, templatesUrl, templateTokensUrl } from './templates-endpoint';
+import { templateTokenValuesUrl, templateByKeyUrl, templatesUrl, templateTokensUrl } from './templates-endpoint';
+
+export interface TemplateTokenValuesRequest {
+  start: { date: string | null; time: string; timeZoneId: string };
+  texts: EventTextValue[];
+}
 
 /**
  * The platform a template targets. The backend supports exactly these two types
@@ -90,6 +96,10 @@ export class TemplatesService {
 
   delete(type: TemplateType, id: string): Observable<void> {
     return this.http.delete<void>(templateByKeyUrl(this.appConfig.api, type, id));
+  }
+
+  getTemplateTokenValues(draft: TemplateTokenValuesRequest): Observable<Record<string, string>> {
+    return this.http.post<Record<string, string>>(templateTokenValuesUrl(this.appConfig.api), draft);
   }
 
   listTokens(): Observable<TemplateTokenListResponse> {

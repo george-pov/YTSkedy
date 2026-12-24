@@ -16,6 +16,53 @@ namespace YTSkedy.AzureFunctions.Test.Templates;
 /// </summary>
 public sealed class TemplatesApiTests
 {
+    [Fact]
+    public async Task GetTemplateTokenValues_ResolvesDraftTextsAndLocalDateTogether()
+    {
+        var result = await ResolveDraftAsync("""
+            {
+              "start": {"date":"2026-06-05","time":"23:30","timeZoneId":"America/Vancouver"},
+              "texts": [{"fieldKey":"text1","value":"Event invitation"}]
+            }
+            """);
+
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var values = Assert.IsAssignableFrom<IReadOnlyDictionary<string, string>>(ok.Value);
+        Assert.Equal("Event invitation", values["text1"]);
+        Assert.False(values.ContainsKey("Text1"));
+        Assert.Equal("June 5, 2026", values["longDateEn"]);
+    }
+
+    [Fact]
+    public async Task GetTemplateTokenValues_ResolvesTextWithoutStartDate()
+    {
+        var result = await ResolveDraftAsync("""
+            {"start":{"date":null},"texts":[{"fieldKey":"text1","value":" Draft "}]}
+            """);
+        var ok = Assert.IsType<OkObjectResult>(result);
+        var values = Assert.IsAssignableFrom<IReadOnlyDictionary<string, string>>(ok.Value);
+        Assert.Single(values);
+        Assert.Equal(" Draft ", values["text1"]);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("{}")]
+    [InlineData("""{"start":{"date":"2026-02-29"},"texts":[]}""")]
+    [InlineData("""{"texts":[null]}""")]
+    [InlineData("""{"texts":[{"fieldKey":"text1","value":"a"},{"fieldKey":"text1","value":"b"}]}""")]
+    public async Task GetTemplateTokenValues_RejectsInvalidDraft(string json)
+    {
+        Assert.IsType<BadRequestObjectResult>(await ResolveDraftAsync(json));
+    }
+
+    private static Task<IActionResult> ResolveDraftAsync(string json)
+    {
+        var request = new DefaultHttpContext().Request;
+        request.Body = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(json));
+        return new TemplateTokenValuesApi().GetTemplateTokenValuesAsync(request, CancellationToken.None);
+    }
+
     public static TheoryData<object, string> InvalidCreateRequests =>
         new()
         {

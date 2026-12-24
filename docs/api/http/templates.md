@@ -241,6 +241,30 @@ well-formed placeholders visible, while publish rejects unresolved well-formed
 placeholders before any provider call. This includes reference-key placeholders
 whose published external resource id is not available yet.
 
+## Resolve template token values
+
+```text
+POST /api/template-tokens/values
+```
+
+Requires `CalendarEvents.Read`. This read-only operation resolves an unsaved
+calendar event draft using the same `CalendarEventTokenValues` as publishing.
+It does not save the event or contact a provider.
+
+```json
+{
+  "start": { "date": "2026-06-05", "time": "23:30", "timeZoneId": "America/Vancouver" },
+  "texts": [{ "fieldKey": "text1", "value": "Event invitation" }]
+}
+```
+
+HTTP 200 returns a JSON object keyed by exact token name. The example resolves
+`text1` to `Event invitation` and `longDateEn` to `June 5, 2026`. The six date
+tokens use the local calendar date without a UTC conversion. Omit `start` or
+set `date` to `null` for text values alone. A supplied date must use `yyyy-MM-dd`.
+The required `texts` array may be empty. Each entry needs a unique, nonblank
+field key and a string value. Invalid drafts return HTTP 400.
+
 ## Persistence
 
 Templates persist in a dedicated `Templates` Azure Table, separate from the
