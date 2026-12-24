@@ -91,7 +91,7 @@ public class UpdateCalendarEventHandlerTests
         var result = await handler.HandleAsync(
             new UpdateCalendarEventCommand(
                 CalendarEventId,
-                new ScheduledStart(new DateTime(2026, 3, 8, 2, 30, 0), "America/Vancouver"),
+                new ScheduledStart(new DateTime(2026, 3, 8, 2, 30, 0), "America/Los_Angeles"),
                 Texts),
             CancellationToken.None);
 

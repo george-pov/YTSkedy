@@ -207,7 +207,10 @@ Scheduling behavior must use explicit date, time, and time-zone context.
 - Submitted local date-time values must not silently depend on the local
   machine time zone.
 - Persisted scheduled instants must be unambiguous.
-- Repeated and skipped local times must have deliberate behavior.
+- Start suggestions and scheduled starts use Noda Time's bundled IANA time
+  zone database. Update Noda Time when scheduling rules change. Existing
+  platform-specific zone IDs fall back to the host's time zone data.
+- Reject repeated and skipped local times. Weekly suggestions skip those dates.
 - UI display should preserve API-provided local date-time and time-zone context
   unless a feature explicitly defines conversion behavior.
 - External provider writes must use backend-owned scheduling interpretation, not

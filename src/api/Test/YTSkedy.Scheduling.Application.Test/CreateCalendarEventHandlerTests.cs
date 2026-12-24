@@ -88,7 +88,7 @@ public class CreateCalendarEventHandlerTests
     {
         EventTextFieldsReader(EventTextFields.Default);
         var command = new CreateCalendarEventCommand(
-            new ScheduledStart(new DateTime(2026, 3, 8, 2, 30, 0), "America/Vancouver"),
+            new ScheduledStart(new DateTime(2026, 3, 8, 2, 30, 0), "America/Los_Angeles"),
             [
                 new EventTextValue("text1", "English stream 1"),
                 new EventTextValue("text2", "Description for stream 1 in English")

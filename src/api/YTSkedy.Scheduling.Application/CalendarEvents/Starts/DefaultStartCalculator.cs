@@ -1,3 +1,4 @@
+using NodaTime;
 using YTSkedy.Scheduling.Domain.CalendarEvents;
 
 namespace YTSkedy.Scheduling.Application.CalendarEvents.Starts;
@@ -24,8 +25,7 @@ public static class DefaultStartCalculator
             return new DefaultStart(null, defaults.LocalTime, null);
         }
 
-        var currentLocalDate = DateOnly.FromDateTime(
-            TimeZoneInfo.ConvertTime(now, timeZone).DateTime);
+        var currentLocalDate = Instant.FromDateTimeOffset(now).InZone(timeZone).Date.ToDateOnly();
         var date = FindFirstDate(currentLocalDate, defaults.DayOfWeek.Value);
 
         if (defaults.LocalTime is null)

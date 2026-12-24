@@ -19,6 +19,22 @@ public sealed class ScheduledStartConverterTests
             result.ScheduledStartUtc);
     }
 
+    [Theory]
+    [InlineData(11, 1, 1, 8)]
+    [InlineData(12, 15, 10, 17)]
+    public void Convert_VancouverAfterFinalClockChange_UsesUtcMinusSeven(
+        int month, int day, int localHour, int utcHour)
+    {
+        var result = ScheduledStartConverter.Convert(
+            new ScheduledStart(
+                new DateTime(2026, month, day, localHour, 30, 0),
+                "America/Vancouver"));
+
+        Assert.Equal(
+            new DateTimeOffset(2026, month, day, utcHour, 30, 0, TimeSpan.Zero),
+            result.ScheduledStartUtc);
+    }
+
     [Fact]
     public void Convert_RecognizedIanaUtcZone_ReturnsSameUtcInstant()
     {
@@ -53,7 +69,7 @@ public sealed class ScheduledStartConverterTests
             ScheduledStartConverter.Convert(
                 new ScheduledStart(
                     new DateTime(2026, 11, 1, 1, 30, 0),
-                    "America/Vancouver")));
+                    "America/Los_Angeles")));
 
         Assert.Equal(
             "Scheduled start time is ambiguous in the specified time zone.",

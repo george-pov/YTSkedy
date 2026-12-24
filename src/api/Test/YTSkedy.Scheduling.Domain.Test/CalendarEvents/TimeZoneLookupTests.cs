@@ -4,10 +4,12 @@ namespace YTSkedy.Scheduling.Domain.Test.CalendarEvents;
 
 public sealed class TimeZoneLookupTests
 {
-    [Fact]
-    public void TryFind_IanaTimeZone_ReturnsTimeZone()
+    [Theory]
+    [InlineData("America/Vancouver")]
+    [InlineData("Eastern Standard Time")]
+    public void TryFind_RecognizedTimeZone_ReturnsTimeZone(string id)
     {
-        var found = TimeZoneLookup.TryFind("America/Vancouver", out var timeZone);
+        var found = TimeZoneLookup.TryFind(id, out var timeZone);
 
         Assert.True(found);
         Assert.NotNull(timeZone);

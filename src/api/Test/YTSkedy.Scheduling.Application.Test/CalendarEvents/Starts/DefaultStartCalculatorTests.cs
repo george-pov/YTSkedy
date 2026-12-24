@@ -108,15 +108,27 @@ public sealed class DefaultStartCalculatorTests
     }
 
     [Fact]
+    public void Calculate_VancouverWinterMidnight_UsesLocalDateAtUtcMinusSeven()
+    {
+        var result = DefaultStartCalculator.Calculate(
+            new StartDefaults(DayOfWeek.Sunday, null, "America/Vancouver"),
+            null,
+            new HashSet<DateTimeOffset>(),
+            DateTimeOffset.Parse("2026-12-07T07:30:00+00:00"));
+
+        Assert.Equal(new DateOnly(2026, 12, 13), result.LocalDate);
+    }
+
+    [Fact]
     public void Calculate_InvalidAndAmbiguousDstCandidates_AdvanceWeekly()
     {
         var spring = DefaultStartCalculator.Calculate(
-            new StartDefaults(DayOfWeek.Sunday, new TimeOnly(2, 30), "America/Vancouver"),
+            new StartDefaults(DayOfWeek.Sunday, new TimeOnly(2, 30), "America/Los_Angeles"),
             null,
             new HashSet<DateTimeOffset>(),
             DateTimeOffset.Parse("2026-03-08T09:00:00+00:00"));
         var fall = DefaultStartCalculator.Calculate(
-            new StartDefaults(DayOfWeek.Sunday, new TimeOnly(1, 30), "America/Vancouver"),
+            new StartDefaults(DayOfWeek.Sunday, new TimeOnly(1, 30), "America/Los_Angeles"),
             null,
             new HashSet<DateTimeOffset>(),
             DateTimeOffset.Parse("2026-11-01T07:00:00+00:00"));
