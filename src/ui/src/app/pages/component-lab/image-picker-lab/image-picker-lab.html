@@ -1,0 +1,28 @@
+<app-lab-page titleId="image-picker-lab-title" title="Image Picker">
+  <app-lab-example titleId="image-picker-fields" title="Independent image inputs">
+    <p>
+      Copy an image or take a screenshot, then paste into either field. Files stay in this page.
+    </p>
+    <div class="app-grid">
+      @for (example of examples; track example.name) {
+        <app-image-picker
+          class="app-col-md-6"
+          [label]="'Choose ' + example.name"
+          (fileSelected)="example.file.set($event)"
+        >
+          <strong>{{ example.name }}</strong>
+          <span aria-live="polite">
+            @if (example.file(); as file) {
+              {{ file.name }} ({{ file.type }}, {{ file.size }} bytes)
+            } @else {
+              No image selected
+            }
+          </span>
+        </app-image-picker>
+      }
+    </div>
+  </app-lab-example>
+  <app-lab-example titleId="image-picker-disabled" title="Disabled">
+    <app-image-picker disabled />
+  </app-lab-example>
+</app-lab-page>

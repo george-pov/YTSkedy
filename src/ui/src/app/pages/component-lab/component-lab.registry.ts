@@ -8,6 +8,7 @@ import { ConfirmationDialogLab } from './confirmation-dialog-lab/confirmation-di
 import { DataTableLab } from './data-table-lab/data-table-lab';
 import { FileButtonLab } from './file-button-lab/file-button-lab';
 import { FormControlsLab } from './form-controls-lab/form-controls-lab';
+import { ImagePickerLab } from './image-picker-lab/image-picker-lab';
 import { InputLab } from './input-lab/input-lab';
 import { MaskedInputLab } from './masked-input-lab/masked-input-lab';
 import { ProgressBarLab } from './progress-bar-lab/progress-bar-lab';
@@ -42,6 +43,10 @@ export const componentLabItems: readonly ComponentLabItem[] = [
   {
     label: 'File Button',
     component: FileButtonLab,
+  },
+  {
+    label: 'Image Picker',
+    component: ImagePickerLab,
   },
   {
     label: 'Form Controls',

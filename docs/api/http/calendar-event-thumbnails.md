@@ -15,9 +15,14 @@ one file part named `thumbnail`.
 
 The backend accepts JPEG and PNG thumbnails only. Validation checks the file
 extension (`.jpg`, `.jpeg`, or `.png`), content type (`image/jpeg` or
-`image/png`), byte size (2 MB or smaller), and readable image dimensions.
+`image/png`), byte size (50 MiB or smaller), and readable image dimensions.
 The backend does not crop, resize, rotate, recompress, optimize, strip
 metadata, enforce a 16:9 aspect ratio, or enforce a minimum width.
+
+Publishing providers may enforce smaller limits. The
+[YouTube thumbnail API](https://developers.google.com/youtube/data/reference/rest/v3/thumbnails/set)
+limits Movies category thumbnails to 2 MiB. YTSkedy stores the original image
+and does not automatically reduce it for that category.
 
 Success response (`200 OK`):
 

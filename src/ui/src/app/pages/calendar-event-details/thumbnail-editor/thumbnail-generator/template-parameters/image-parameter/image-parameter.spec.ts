@@ -27,6 +27,19 @@ describe('ImageParameter', () => {
     return { fixture, root, value, choose };
   }
 
+  it('validates pasted images before adding them to the parameter', async () => {
+    const { fixture, root, value } = create();
+    const file = new File(['image'], 'portrait.webp', { type: 'image/webp' });
+    const decode = vi.fn().mockResolvedValue({ width: 120, height: 100, close: vi.fn() });
+    vi.stubGlobal('createImageBitmap', decode);
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { files: [file] } });
+    root.querySelector('app-image-picker')!.dispatchEvent(paste);
+    await fixture.whenStable();
+    expect(decode).toHaveBeenCalledWith(file);
+    expect(value()).toBe(file);
+  });
+
   it('clears the previous file immediately and ignores a late validation result', async () => {
     const { fixture, root, value, choose } = create();
     const bitmap = { width: 2048, height: 2048, close: vi.fn() };

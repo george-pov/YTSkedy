@@ -1,7 +1,6 @@
 <div class="app-actions">
-  <app-file-button
+  <app-image-picker
     [label]="'Choose image for ' + label()"
-    icon="upload"
     [accept]="accept"
     (fileSelected)="selectImage($event)"
   />

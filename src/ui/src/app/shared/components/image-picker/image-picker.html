@@ -1,0 +1,10 @@
+<ng-content />
+<app-file-button
+  [label]="label()"
+  [accept]="accept()"
+  [disabled]="disabled()"
+  (fileSelected)="fileSelected.emit($event)"
+/>
+@if (!disabled()) {
+  <span>Or click here and paste an image (Ctrl+V or Cmd+V).</span>
+}

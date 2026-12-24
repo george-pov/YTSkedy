@@ -47,6 +47,17 @@ public sealed class ThumbnailValidatorTests
     }
 
     [Fact]
+    public void Validate_PngAt50MiB_AcceptsThumbnail()
+    {
+        var content = new byte[50 * 1024 * 1024];
+        Png(1280, 720).CopyTo(content, 0);
+
+        var result = ThumbnailValidator.Validate("stream.png", "image/png", content);
+
+        Assert.True(result.IsValid);
+    }
+
+    [Fact]
     public void Validate_OverSize_ReturnsTooLarge()
     {
         var result = ThumbnailValidator.Validate(

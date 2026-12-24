@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
 
 import { Alert } from 'src/app/shared/components/alert/alert';
 import { Button } from 'src/app/shared/components/button/button';
-import { FileButton } from 'src/app/shared/components/file-button/file-button';
+import { ImagePicker } from 'src/app/shared/components/image-picker/image-picker';
 import { Tab } from 'src/app/shared/components/tabs/tab';
 import { Tabs } from 'src/app/shared/components/tabs/tabs';
 import type { CalendarEventDetailsModel } from '../calendar-event-details.form';
@@ -12,7 +12,7 @@ import { ThumbnailPreview } from './thumbnail-preview/thumbnail-preview';
 
 @Component({
   selector: 'app-thumbnail-editor',
-  imports: [Alert, Button, FileButton, Tab, Tabs, ThumbnailGenerator, ThumbnailPreview],
+  imports: [Alert, Button, ImagePicker, Tab, Tabs, ThumbnailGenerator, ThumbnailPreview],
   templateUrl: './thumbnail-editor.html',
   styleUrl: './thumbnail-editor.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

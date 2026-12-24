@@ -88,8 +88,15 @@ thumbnail-specific error. Otherwise, successful create returns to
 `/calendar-events`. Pending create state is cleared before either guarded
 navigation.
 
-On both create and edit, Thumbnail opens on Upload image. Opening Generate
-loads the signed-in user's [Tempics templates](operations/tempics.md) when
+On both create and edit, Thumbnail opens on Upload image. Click or tab to an
+image picker and press Ctrl+V or Cmd+V to paste a copied image or screenshot.
+Only the focused picker receives the image. Copied URLs are ignored.
+Upload image accepts selected or pasted JPEG and PNG files up to 50 MiB.
+It stages the selection on create and uploads immediately on edit.
+Each Generate image parameter has
+its own picker and pasting does not start generation.
+
+Opening Generate loads the signed-in user's [Tempics templates](operations/tempics.md) when
 configured. Selecting a template resets its inputs and prefills editable text
 parameters from current event values when the parameter name exactly matches
 an event field key or a [built-in date token](../api/http/templates.md#list-template-tokens),
@@ -100,7 +107,7 @@ remain blank and editable. Unmatched fields and image inputs start empty.
 Generate thumbnail sends the completed inputs
 to Tempics and saves a new PNG there. Editing inputs invalidates the preview.
 Switching sources discards the preview and leaves the Tempics image intact.
-Only PNGs up to 2 MB can be accepted. On create, Use thumbnail stages the
+Only PNGs up to 50 MiB can be accepted. On create, Use thumbnail stages the
 file until Save. On edit, Upload thumbnail immediately uploads to an eligible
 empty slot. Retry upload resends the selected file after a failed edit upload
 without regenerating it. Delete an existing thumbnail before adding another.
@@ -332,6 +339,9 @@ continues to the requested destination only after confirmation.
 `/component-lab` is a public manual demonstration surface for shared UI
 components. It is not a production workflow or an alternative owner for shared
 component documentation.
+
+Image Picker demonstrates two independent file and paste targets plus a
+disabled picker. The examples display file metadata locally without uploading.
 
 The lab includes interactive Basic and Disabled examples for the shared
 `app-chip-list`. That component owns Material chip and autocomplete

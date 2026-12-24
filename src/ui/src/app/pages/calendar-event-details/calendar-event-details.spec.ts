@@ -165,6 +165,19 @@ describe('CalendarEventDetails', () => {
     expect(editor.textContent).toContain('Add thumbnail');
   });
 
+  it('stages a pasted thumbnail with a usable filename on create', async () => {
+    createComponent();
+    await fixture.whenStable();
+    const editor: HTMLElement = fixture.nativeElement.querySelector('app-thumbnail-editor');
+    const file = new File([new Uint8Array(3 * 1024 * 1024)], '', { type: 'image/png' });
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { files: [file] } });
+    editor.querySelector('app-image-picker')!.dispatchEvent(paste);
+    await fixture.whenStable();
+    expect(editor.querySelector('.thumbnail-file-name')?.textContent).toContain('pasted-image.png');
+    expect(service.uploadThumbnail).not.toHaveBeenCalled();
+  });
+
   it('keeps the selected thumbnail when visiting the template picker', async () => {
     createComponent();
     await fixture.whenStable();
@@ -320,9 +333,8 @@ describe('CalendarEventDetails', () => {
   );
 
   it('previews an oversized PNG without offering acceptance and revokes the URL on exit', async () => {
-    const file = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'large.png', {
-      type: 'image/png',
-    });
+    const file = new File(['image'], 'large.png', { type: 'image/png' });
+    Object.defineProperty(file, 'size', { value: 50 * 1024 * 1024 + 1 });
     getImageContent.mockReturnValueOnce(of(file));
     createComponent();
     await fixture.whenStable();
@@ -340,7 +352,7 @@ describe('CalendarEventDetails', () => {
     await fixture.whenStable();
     editor.querySelector('app-generated-preview img')!.dispatchEvent(new Event('load'));
     await fixture.whenStable();
-    expect(editor.textContent).toContain('exceeds 2 MB');
+    expect(editor.textContent).toContain('exceeds 50 MiB');
     expect(editor.querySelector('app-generated-preview button')).toBeNull();
     upload.click();
     await expect.poll(() => vi.mocked(URL.revokeObjectURL).mock.calls.length).toBe(1);

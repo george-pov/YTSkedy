@@ -34,20 +34,21 @@
         }
 
         @if (showPicker()) {
-          <div class="thumbnail-picker" [class.thumbnail-control-disabled]="!editor.canMutate()">
-            <div class="thumbnail-picker-content">
-              <strong>No thumbnail selected.</strong>
-              <span class="thumbnail-picker-help"> Choose one JPEG or PNG image up to 2 MB. </span>
-              <app-file-button
-                class="thumbnail-select-input"
-                [label]="pickerLabel()"
-                icon="upload"
-                [accept]="editor.acceptedFileTypes"
-                [disabled]="!editor.canMutate()"
-                (fileSelected)="selectFromPicker($event)"
-              />
-            </div>
-          </div>
+          <app-image-picker
+            class="thumbnail-picker"
+            [label]="pickerLabel()"
+            [accept]="editor.acceptedFileTypes"
+            [disabled]="!editor.canMutate()"
+            (fileSelected)="selectFromPicker($event)"
+          >
+            <strong>No thumbnail selected.</strong>
+            <span class="thumbnail-picker-help">
+              Choose or paste one JPEG or PNG up to 50 MiB.
+              @if (isEditMode()) {
+                The image uploads immediately.
+              }
+            </span>
+          </app-image-picker>
         }
 
         @if (editor.selectedFile(); as file) {
@@ -62,10 +63,8 @@
           >
             @if (!isEditMode()) {
               <div class="app-actions">
-                <app-file-button
-                  class="thumbnail-select-input"
+                <app-image-picker
                   label="Choose different image"
-                  icon="upload"
                   [accept]="editor.acceptedFileTypes"
                   [disabled]="!editor.canMutate()"
                   (fileSelected)="editor.selectThumbnail($event)"

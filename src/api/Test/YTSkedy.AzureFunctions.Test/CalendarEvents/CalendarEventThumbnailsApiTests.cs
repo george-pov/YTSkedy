@@ -63,12 +63,16 @@ public sealed class CalendarEventThumbnailsApiTests
             "stream.png",
             "image/png",
             Png(width: 1280, height: 720));
+        var bodyLimit = new Mock<IHttpMaxRequestBodySizeFeature>();
+        bodyLimit.SetupAllProperties();
+        request.HttpContext.Features.Set(bodyLimit.Object);
 
         var result = await api.UploadAsync(
             request,
             CalendarEventId,
             CancellationToken.None);
 
+        Assert.True(bodyLimit.Object.MaxRequestBodySize > ThumbnailValidator.MaxSizeBytes);
         var ok = Assert.IsType<OkObjectResult>(result);
         var response = Assert.IsType<ThumbnailResponse>(ok.Value);
         Assert.Equal("stream.png", response.FileName);
@@ -76,6 +80,18 @@ public sealed class CalendarEventThumbnailsApiTests
         Assert.Equal(1280, response.Width);
         Assert.Equal(720, response.Height);
         Assert.Equal(Now, response.UpdatedUtc);
+    }
+
+    [Fact]
+    public async Task UploadAsync_OversizedThumbnail_RejectsBeforeReadingContent()
+    {
+        var api = new CalendarEventThumbnailsApi(null!, null!, null!);
+        var file = new FormFile(Stream.Null, 0, 50 * 1024 * 1024 + 1, "thumbnail", "stream.png");
+
+        var result = await api.UploadAsync(RequestWithForm([file]), CalendarEventId, CancellationToken.None);
+
+        var badRequest = Assert.IsType<BadRequestObjectResult>(result);
+        Assert.Equal("Thumbnail file size must be 50 MiB or smaller.", badRequest.Value);
     }
 
     [Fact]
@@ -122,7 +138,7 @@ public sealed class CalendarEventThumbnailsApiTests
             CalendarEventId);
 
         var badRequest = Assert.IsType<BadRequestObjectResult>(result);
-        Assert.Equal("Thumbnail file size must be 2 MB or smaller.", badRequest.Value);
+        Assert.Equal("Thumbnail file size must be 50 MiB or smaller.", badRequest.Value);
     }
 
     [Fact]

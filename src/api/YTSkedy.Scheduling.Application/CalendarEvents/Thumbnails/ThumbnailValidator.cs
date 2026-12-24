@@ -5,7 +5,7 @@ namespace YTSkedy.Scheduling.Application.CalendarEvents.Thumbnails;
 
 public static class ThumbnailValidator
 {
-    public const long MaxSizeBytes = 2 * 1024 * 1024;
+    public const long MaxSizeBytes = 50 * 1024 * 1024;
 
     private static readonly byte[] PngSignature =
     [

@@ -1,0 +1,28 @@
+@use 'src/styles/variables' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: $app-space-2;
+  padding: $app-space-4;
+  border: 1px dashed $app-color-muted;
+  border-radius: $app-radius-md;
+  background: $app-color-background;
+  text-align: center;
+}
+
+:host(:focus-within) {
+  outline: 2px solid $app-color-action-primary;
+  outline-offset: 1px;
+}
+
+:host([aria-disabled='true']) {
+  opacity: 0.58;
+}
+
+span {
+  color: $app-color-muted;
+  font-size: 0.9rem;
+}

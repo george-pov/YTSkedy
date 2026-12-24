@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Identity.Web.Resource;
@@ -158,6 +159,13 @@ public sealed class CalendarEventThumbnailsApi(
                 "Thumbnail upload must use multipart/form-data."));
         }
 
+        var bodyLimit = request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>();
+        if (bodyLimit is { IsReadOnly: false })
+        {
+            const int multipartOverheadBytes = 1024 * 1024;
+            bodyLimit.MaxRequestBodySize = ThumbnailValidator.MaxSizeBytes + multipartOverheadBytes;
+        }
+
         IFormCollection form;
         try
         {
@@ -176,15 +184,21 @@ public sealed class CalendarEventThumbnailsApi(
                 "Multipart form-data file part 'thumbnail' is required."));
         }
 
+        if (file.Length > ThumbnailValidator.MaxSizeBytes)
+        {
+            return UploadCommandBuildResult.Failure(new BadRequestObjectResult(
+                DescribeValidationError(ThumbnailValidationError.TooLarge)));
+        }
+
         await using var stream = file.OpenReadStream();
-        using var content = new MemoryStream();
-        await stream.CopyToAsync(content, cancellationToken);
+        var content = new byte[file.Length];
+        await stream.ReadExactlyAsync(content, cancellationToken);
 
         return UploadCommandBuildResult.Success(new UploadThumbnailCommand(
             calendarEventId,
             file.FileName,
             file.ContentType,
-            content.ToArray()));
+            content));
     }
 
     private static string DescribeValidationError(ThumbnailValidationError error) =>
@@ -195,7 +209,7 @@ public sealed class CalendarEventThumbnailsApi(
             ThumbnailValidationError.UnsupportedContentType =>
                 "Thumbnail content type must be image/jpeg or image/png.",
             ThumbnailValidationError.TooLarge =>
-                "Thumbnail file size must be 2 MB or smaller.",
+                "Thumbnail file size must be 50 MiB or smaller.",
             ThumbnailValidationError.UnreadableImage =>
                 "Thumbnail image dimensions could not be read.",
             _ => "Thumbnail upload is invalid."

@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, Component, effect, input, resource, signal } f
 import type { Field } from '@angular/forms/signals';
 
 import { Alert } from 'src/app/shared/components/alert/alert';
-import { FileButton } from 'src/app/shared/components/file-button/file-button';
+import { ImagePicker } from 'src/app/shared/components/image-picker/image-picker';
 
 import { acceptedImageTypes, validateImage } from './image-validation';
 
 @Component({
   selector: 'app-image-parameter',
-  imports: [Alert, FileButton],
+  imports: [Alert, ImagePicker],
   templateUrl: './image-parameter.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })

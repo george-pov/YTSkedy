@@ -12,7 +12,7 @@ import { NotificationService } from 'src/app/shared/notifications/notification-s
 
 export const thumbnailErrorNavigationStateKey = 'thumbnailErrorMessage';
 
-export const thumbnailMaxSizeBytes = 2 * 1024 * 1024;
+export const thumbnailMaxSizeBytes = 50 * 1024 * 1024;
 const thumbnailAccept = 'image/jpeg,image/png,.jpg,.jpeg,.png';
 const supportedThumbnailTypes = new Set(['image/jpeg', 'image/png']);
 const supportedThumbnailExtensions = new Set(['.jpg', '.jpeg', '.png']);
@@ -283,7 +283,7 @@ export function isSupportedThumbnailFile(file: File): boolean {
 
 export function describeThumbnailError(error: unknown): string {
   if (error instanceof HttpErrorResponse && error.status === 400) {
-    return 'The thumbnail must be a JPEG or PNG image up to 2 MB.';
+    return 'The thumbnail must be a JPEG or PNG image up to 50 MiB.';
   }
 
   if (error instanceof HttpErrorResponse && error.status === 409) {
@@ -304,7 +304,7 @@ export function thumbnailErrorFromNavigationState(state: unknown): string | null
 
 function describeClientThumbnailError(file: File): string | null {
   if (file.size > thumbnailMaxSizeBytes) {
-    return 'Thumbnail file size must be 2 MB or smaller.';
+    return 'Thumbnail file size must be 50 MiB or smaller.';
   }
 
   if (!isSupportedThumbnailFile(file)) {

@@ -85,7 +85,7 @@ describe('ThumbnailEditorState', () => {
 
   it('maps thumbnail API errors to thumbnail-specific messages', () => {
     expect(describeThumbnailError(new HttpErrorResponse({ status: 400 }))).toContain(
-      'JPEG or PNG image up to 2 MB',
+      'JPEG or PNG image up to 50 MiB',
     );
     expect(describeThumbnailError(new HttpErrorResponse({ status: 409 }))).toContain(
       'can no longer be changed',
