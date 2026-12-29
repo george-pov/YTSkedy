@@ -88,8 +88,30 @@ public sealed class PlatformsApi(
             return error;
         }
 
-        var result = await createHandler.HandleAsync(command, cancellationToken);
+        return await CreateAsync(command, cancellationToken);
+    }
 
+    [Function("DuplicatePlatform")]
+    [RequiredScope("CalendarEvents.Write")]
+    public async Task<IActionResult> DuplicatePlatformAsync(
+        [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "platforms/{platformId}/duplicate")]
+        HttpRequest request,
+        string platformId,
+        CancellationToken cancellationToken)
+    {
+        var platforms = await listHandler.HandleAsync(new ListPlatformsQuery(null), cancellationToken);
+        var source = platforms.FirstOrDefault(platform => platform.PlatformId == platformId);
+        if (source is null)
+        {
+            return new NotFoundResult();
+        }
+
+        return await CreateAsync(CreatePlatformCommand.Duplicate(source, platforms), cancellationToken);
+    }
+
+    private async Task<IActionResult> CreateAsync(CreatePlatformCommand command, CancellationToken cancellationToken)
+    {
+        var result = await createHandler.HandleAsync(command, cancellationToken);
         return ToCreateResult(result, command);
     }
 

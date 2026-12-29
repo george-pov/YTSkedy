@@ -5,7 +5,6 @@ import {
   maxLength,
   required,
   validate,
-  validateTree,
   type SchemaPathTree,
 } from '@angular/forms/signals';
 
@@ -85,24 +84,6 @@ export function applyCalendarEventDetailsRules(
   required(path.start.time, { message: 'Start time is required.' });
   required(path.start.timeZoneId, { message: 'Time zone is required.' });
 
-  // Cross-field on the `start` group: resolve the wall-clock start in the
-  // chosen zone to an instant and flag a non-future start. Skips while any part
-  // is missing (the per-control required rules cover that). Client-side only,
-  // for responsiveness; the backend remains the durable validator.
-  validateTree(path.start, ({ value }) => {
-    const { date, time, timeZoneId } = value();
-    if (!date || !time || !timeZoneId) {
-      return undefined;
-    }
-
-    const startInstant = zonedWallTimeToInstant(`${date}T${time}:00`, timeZoneId);
-    if (startInstant === null || startInstant > Date.now()) {
-      return undefined;
-    }
-
-    return { kind: 'startInPast', message: 'Start must be in the future.' };
-  });
-
   validate(path.texts, ({ value }) =>
     value().length === 0
       ? { kind: 'required', message: 'At least one event text field is required.' }
@@ -126,7 +107,7 @@ export function applyCalendarEventDetailsRules(
 
 // Resolves a wall-clock local date-time in a named time zone to an epoch
 // milliseconds instant. Uses the zone offset reported by Intl for that instant.
-// DST transition edges are approximate; acceptable for client-side gating only.
+// DST transition edges are approximate; acceptable for the informational preview.
 function zonedWallTimeToInstant(localDateTime: string, timeZoneId: string): number | null {
   const naiveUtc = Date.parse(`${localDateTime}Z`);
   if (Number.isNaN(naiveUtc)) {

@@ -234,10 +234,8 @@ public class WordPressPublisherTests
     }
 
     [Fact]
-    public async Task PublishAsync_StaleScheduledPostTime_ThrowsBeforeProviderCall()
+    public async Task PublishAsync_StaleScheduledPostTime_SendsDateGmt()
     {
-        var handler = PrettyRoot(_ => JsonResponse("""{"id":74}"""));
-        var publisher = CreatePublisher(handler);
         var settings = new WordPressSettings(
             "https://example.com",
             "editor",
@@ -246,16 +244,9 @@ public class WordPressPublisherTests
             [],
             scheduleOffsetHours: 80);
 
-        var exception = await Assert.ThrowsAsync<PlatformPublishValidationException>(
-            () => publisher.PublishAsync(Request(settings), CancellationToken.None));
+        var publishedPost = await PublishAndReadPostJsonAsync(settings);
 
-        Assert.Contains("scheduled post time", exception.Message);
-        Assert.DoesNotContain(ApplicationPassword, exception.Message);
-        Assert.DoesNotContain("Basic", exception.Message);
-        var logText = _logger.GetLogText();
-        Assert.DoesNotContain(ApplicationPassword, logText);
-        Assert.DoesNotContain("Basic", logText);
-        Assert.Equal(0, handler.CallCount);
+        Assert.Equal("2026-06-22T09:00:00Z", publishedPost.Body.GetProperty("date_gmt").GetString());
     }
 
     [Fact]

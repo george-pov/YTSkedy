@@ -64,11 +64,6 @@ public sealed class PublishHandler(
             return PublishResult.ForStatus(existingPublicationStatus.Value);
         }
 
-        if (calendarEvent.ScheduledStartUtc <= timeProvider.GetUtcNow())
-        {
-            return PublishResult.ForStatus(PublishResultStatus.PastStart);
-        }
-
         var runtimeTokenValues = await PlatformReferenceTokenValues.BuildAsync(
             platforms,
             publications,

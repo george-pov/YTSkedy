@@ -44,6 +44,7 @@ describe('Platforms', () => {
   let service: {
     list: Mock<() => Observable<PlatformListResponse>>;
     create: Mock<(request: CreatePlatformRequest) => Observable<CreatePlatformResponse>>;
+    duplicate: Mock<(id: string) => Observable<Platform>>;
     update: Mock<
       (
         type: Platform['type'],
@@ -72,6 +73,7 @@ describe('Platforms', () => {
     service = {
       list: vi.fn<() => Observable<PlatformListResponse>>(),
       create: vi.fn(),
+      duplicate: vi.fn(),
       update: vi.fn(),
       listWordPressCategories: vi.fn(),
       delete: vi.fn(),
@@ -1472,6 +1474,39 @@ describe('Platforms', () => {
     await selectRow(1);
 
     expect(nameInput().value).toBe('Second YouTube channel');
+  });
+
+  it.each([youTubePlatform(), wordPressPlatform()])(
+    'duplicates and selects a saved $type platform',
+    async (source) => {
+      const copy = { ...source, id: 'copy', name: source.name + ' - Copy' };
+      service.list.mockReturnValue(of({ platforms: [source] }));
+      service.duplicate.mockReturnValue(of(copy));
+      await createComponent();
+
+      buttonByText('Duplicate').click();
+      await fixture.whenStable();
+
+      expect(service.duplicate).toHaveBeenCalledWith(source.id);
+      expect(nameInput().value).toBe(copy.name);
+      expect(buttonByText('Save changes').disabled).toBe(true);
+      expect(fixture.nativeElement.textContent).toContain(source.name);
+      buttonByText('Add Platform').click();
+      await fixture.whenStable();
+      expect(buttonByText('Duplicate').disabled).toBe(true);
+    },
+  );
+
+  it('keeps unsaved edits when duplication is cancelled', async () => {
+    service.list.mockReturnValue(of({ platforms: [youTubePlatform()] }));
+    confirmation.confirm.mockReturnValue(of('keep-editing'));
+    await createComponent();
+    await setValue(nameInput(), 'Dirty channel');
+
+    buttonByText('Duplicate').click();
+
+    expect(service.duplicate).not.toHaveBeenCalled();
+    expect(nameInput().value).toBe('Dirty channel');
   });
 
   it('guards Add Platform until dirty changes are discarded', async () => {

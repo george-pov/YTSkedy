@@ -70,10 +70,6 @@ export class CalendarEventDraftState {
     const loaded = this.loadedScheduledStartUtc();
     return loaded === null ? '' : formatScheduledStartUtcIso(loaded);
   });
-  readonly startFutureError = computed(() => {
-    const start = this.form.start();
-    return start.touched() && start.errors().some((error) => error.kind === 'startInPast');
-  });
 
   constructor(readonly isEditMode: boolean) {
     this._canUpdate.set(!isEditMode);

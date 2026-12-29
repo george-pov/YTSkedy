@@ -84,11 +84,6 @@
   }
 }
 
-.field-error {
-  margin: 0;
-  color: $app-color-error-text;
-}
-
 .utc-preview {
   @include app.readonly-row;
 }

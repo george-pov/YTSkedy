@@ -132,6 +132,10 @@ export class Platforms implements OnInit, PendingChangesAware {
   }
 
   protected select(id: string): void {
+    if (this.editor.hasActiveMutation()) {
+      return;
+    }
+
     if (this.editorMode() === 'edit' && this.selected()?.id === id) {
       return;
     }
@@ -146,6 +150,17 @@ export class Platforms implements OnInit, PendingChangesAware {
 
   protected newPlatform(): void {
     this.discardPlatformChangesBefore(() => this.openNewPlatform());
+  }
+
+  protected duplicatePlatform(): void {
+    const source = this.selected();
+    if (!source || this.editor.hasActiveMutation()) {
+      return;
+    }
+
+    this.discardPlatformChangesBefore(() =>
+      this.savePlatform(this.platformsService.duplicate(source.id), 'duplicated'),
+    );
   }
 
   protected cancel(): void {
@@ -186,7 +201,10 @@ export class Platforms implements OnInit, PendingChangesAware {
     }
 
     if (this.editorMode() === 'create') {
-      this.createPlatform();
+      this.savePlatform(
+        this.platformsService.create(toCreatePlatformRequest(this.model())),
+        'created',
+      );
     } else {
       this.updatePlatform();
     }
@@ -304,29 +322,6 @@ export class Platforms implements OnInit, PendingChangesAware {
       });
   }
 
-  private createPlatform(): void {
-    const request = toCreatePlatformRequest(this.model());
-
-    this.editor.setErrorMessage(null);
-    this.editor.setSaving(true);
-
-    this.platformsService
-      .create(request)
-      .pipe(
-        finalize(() => this.editor.setSaving(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: (response) => {
-          this.editor.applyCreatedPlatform(response);
-          this.notifications.showSuccess('Platform created.');
-        },
-        error: (error: unknown) => {
-          this.editor.setErrorMessage(describeSaveError(error));
-        },
-      });
-  }
-
   private updatePlatform(): void {
     const current = this.selected();
     if (current === null) {
@@ -334,21 +329,29 @@ export class Platforms implements OnInit, PendingChangesAware {
     }
 
     const request = toUpdatePlatformRequest(this.model());
+    this.savePlatform(this.platformsService.update(current.type, current.id, request), 'saved');
+  }
 
+  private savePlatform(
+    operation: Observable<Platform>,
+    action: 'created' | 'duplicated' | 'saved',
+  ): void {
     this.editor.setErrorMessage(null);
     this.editor.setSaving(true);
 
-    // The type is immutable, so the original type and id locate the row.
-    this.platformsService
-      .update(current.type, current.id, request)
+    operation
       .pipe(
         finalize(() => this.editor.setSaving(false)),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
         next: (response) => {
-          this.editor.applyUpdatedPlatform(response);
-          this.notifications.showSuccess('Platform saved.');
+          if (action === 'saved') {
+            this.editor.applyUpdatedPlatform(response);
+          } else {
+            this.editor.applyCreatedPlatform(response);
+          }
+          this.notifications.showSuccess(`Platform ${action}.`);
         },
         error: (error: unknown) => {
           this.editor.setErrorMessage(describeSaveError(error));

@@ -341,7 +341,7 @@ Current behavior:
   deleted. Orphan items carry `canPublish: false` and
   `canDeletePublication: false`.
 - `canPublish` is `true` only for an active platform whose publication is
-  `NotPublished` and whose calendar event start is future by backend UTC time.
+  `NotPublished` or `Failed`, regardless of the event start time.
 - `canDeletePublication` is `true` only for an active platform whose
   publication is `Published`, has an `externalResourceId`, and whose calendar
   event start is future by backend UTC time.

@@ -81,7 +81,6 @@ public sealed class PublishEventPlatformApiTests
     [Theory]
     [InlineData(PublishResultStatus.EventNotFound, StatusCodes.Status404NotFound)]
     [InlineData(PublishResultStatus.PlatformNotFound, StatusCodes.Status404NotFound)]
-    [InlineData(PublishResultStatus.PastStart, StatusCodes.Status400BadRequest)]
     [InlineData(PublishResultStatus.InvalidPublishingContent, StatusCodes.Status409Conflict)]
     [InlineData(PublishResultStatus.InvalidProviderPublishSettings, StatusCodes.Status409Conflict)]
     [InlineData(PublishResultStatus.AlreadyPublished, StatusCodes.Status409Conflict)]

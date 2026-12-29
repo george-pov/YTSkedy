@@ -8,18 +8,16 @@ namespace YTSkedy.Scheduling.Domain.Platforms;
 public static class PlatformActionPolicy
 {
     /// <summary>
-    /// True when a publish may be attempted. A publish is allowed only for a
-    /// future event on an active platform whose publication is
+    /// True when a publish may be attempted. A publish is allowed only for
+    /// an active platform whose publication is
     /// <see cref="PublishStatus.NotPublished"/> or a retryable
     /// <see cref="PublishStatus.Failed"/> state. Orphaned history, in-flight,
     /// and completed publications are not publishable.
     /// </summary>
     public static bool CanPublish(
         PublishStatus status,
-        bool isOrphaned,
-        bool isFuture) =>
+        bool isOrphaned) =>
         !isOrphaned &&
-        isFuture &&
         status is PublishStatus.NotPublished or PublishStatus.Failed;
 
     /// <summary>

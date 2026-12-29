@@ -17,7 +17,7 @@ public sealed class EventPlatformMapperTests
     [Fact]
     public void Project_ActivePlatformWithoutRow_ComputesNotPublished()
     {
-        var calendarEvent = CreateEvent();
+        var calendarEvent = CreateEvent(Now.AddDays(-1));
         var platform = CreatePlatform(PlatformId, "Main channel");
 
         var result = EventPlatformMapper.Map(calendarEvent, [platform], [], Now, StaleAfter);
@@ -227,9 +227,9 @@ public sealed class EventPlatformMapperTests
     }
 
     [Fact]
-    public void Project_ActiveFutureFailedRow_IsRetryableButNotDeletable()
+    public void Project_ActivePastFailedRow_IsRetryableButNotDeletable()
     {
-        var calendarEvent = CreateEvent();
+        var calendarEvent = CreateEvent(Now.AddDays(-1));
         var platform = CreatePlatform(PlatformId, "Main channel");
         var publication = CreatePublication(
             PlatformId,

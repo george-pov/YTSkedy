@@ -297,19 +297,6 @@ public sealed class WordPressPublisher : IPlatformPublisher
                     "WordPress scheduled post offset is invalid.");
             }
 
-            if (scheduledPostUtc <= timeProvider.GetUtcNow())
-            {
-                logger.LogWarning(
-                    "WordPress scheduled post time {ScheduledPostUtc} for calendar event " +
-                    "{CalendarEventId} and platform {PlatformId} is not in the future.",
-                    scheduledPostUtc,
-                    request.CalendarEventId,
-                    request.PlatformId);
-
-                throw new PlatformPublishValidationException(
-                    "WordPress scheduled post time must be in the future.");
-            }
-
             dateGmt = FormatDateGmt(scheduledPostUtc);
         }
 

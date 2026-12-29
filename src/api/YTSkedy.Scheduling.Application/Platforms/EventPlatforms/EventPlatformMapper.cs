@@ -93,7 +93,7 @@ public static class EventPlatformMapper
             externalResourceId,
             publishedUtc,
             null,
-            PlatformActionPolicy.CanPublish(status, isOrphaned: false, isFuture),
+            PlatformActionPolicy.CanPublish(status, isOrphaned: false),
             PlatformActionPolicy.CanDeletePublication(
                 status,
                 isOrphaned: false,
@@ -133,7 +133,7 @@ public static class EventPlatformMapper
             null,
             null,
             null,
-            PlatformActionPolicy.CanPublish(status, isOrphaned: false, isFuture),
+            PlatformActionPolicy.CanPublish(status, isOrphaned: false),
             PlatformActionPolicy.CanDeletePublication(
                 status,
                 isOrphaned: false,
@@ -169,8 +169,7 @@ public static class EventPlatformMapper
             publication.PlatformDeletedUtc,
             PlatformActionPolicy.CanPublish(
                 publication.Status,
-                publication.IsOrphaned,
-                isFuture),
+                publication.IsOrphaned),
             PlatformActionPolicy.CanDeletePublication(
                 publication.Status,
                 publication.IsOrphaned,
@@ -217,8 +216,7 @@ public static class EventPlatformMapper
             publication.PlatformDeletedUtc,
             PlatformActionPolicy.CanPublish(
                 publication.Status,
-                publication.IsOrphaned,
-                isFuture),
+                publication.IsOrphaned),
             PlatformActionPolicy.CanDeletePublication(
                 publication.Status,
                 publication.IsOrphaned,

@@ -211,7 +211,8 @@ the Functions host console for the underlying Google error:
 A platform with invalid, expired, or revoked stored YouTube credential values
 also returns `502`; the host must not log the client secret or refresh token.
 
-Other publish responses are unrelated to Google: `400` means a past start time,
+YouTube may reject a past start with `invalidScheduledStartTime`.
+For local validation and state conflicts,
 `409` means invalid rendered publishing content, the publication is already
 `Published`, already in progress, or orphaned because the platform was deleted,
 `404` means the calendar event or platform id is unknown, `501` means no

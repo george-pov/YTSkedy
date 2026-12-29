@@ -46,9 +46,6 @@
               [options]="state.timeZoneOptions"
             />
           </div>
-          @if (state.draft.startFutureError()) {
-            <p class="field-error">Start must be in the future.</p>
-          }
           <p class="utc-preview">
             <span>Scheduled start (UTC)</span>
             <strong>{{ state.draft.scheduledStartUtcDisplay() || 'Not set' }}</strong>

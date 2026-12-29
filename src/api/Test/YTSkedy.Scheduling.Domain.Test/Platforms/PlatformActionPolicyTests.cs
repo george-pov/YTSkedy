@@ -7,64 +7,44 @@ public class PlatformActionPolicyTests
     public static TheoryData<CanPublishCase> CanPublishCases => new()
     {
         new(
-            "FutureActiveNotPublished",
+            "ActiveNotPublished",
             PublishStatus.NotPublished,
             IsOrphaned: false,
-            IsFuture: true,
             Expected: true),
         new(
-            "PastActiveNotPublished",
-            PublishStatus.NotPublished,
-            IsOrphaned: false,
-            IsFuture: false,
-            Expected: false),
-        new(
-            "FutureOrphanNotPublished",
+            "OrphanNotPublished",
             PublishStatus.NotPublished,
             IsOrphaned: true,
-            IsFuture: true,
             Expected: false),
         new(
-            "FutureActivePublishing",
+            "ActivePublishing",
             PublishStatus.Publishing,
             IsOrphaned: false,
-            IsFuture: true,
             Expected: false),
         new(
-            "FutureOrphanPublishing",
+            "OrphanPublishing",
             PublishStatus.Publishing,
             IsOrphaned: true,
-            IsFuture: true,
             Expected: false),
         new(
-            "FutureActivePublished",
+            "ActivePublished",
             PublishStatus.Published,
             IsOrphaned: false,
-            IsFuture: true,
             Expected: false),
         new(
-            "FutureOrphanPublished",
+            "OrphanPublished",
             PublishStatus.Published,
             IsOrphaned: true,
-            IsFuture: true,
             Expected: false),
         new(
-            "FutureActiveFailed",
+            "ActiveFailed",
             PublishStatus.Failed,
             IsOrphaned: false,
-            IsFuture: true,
             Expected: true),
         new(
-            "PastActiveFailed",
-            PublishStatus.Failed,
-            IsOrphaned: false,
-            IsFuture: false,
-            Expected: false),
-        new(
-            "FutureOrphanFailed",
+            "OrphanFailed",
             PublishStatus.Failed,
             IsOrphaned: true,
-            IsFuture: true,
             Expected: false)
     };
 
@@ -168,8 +148,7 @@ public class PlatformActionPolicyTests
     {
         var actual = PlatformActionPolicy.CanPublish(
             scenario.Status,
-            scenario.IsOrphaned,
-            scenario.IsFuture);
+            scenario.IsOrphaned);
 
         Assert.Equal(scenario.Expected, actual);
     }
@@ -257,7 +236,6 @@ public class PlatformActionPolicyTests
         string Name,
         PublishStatus Status,
         bool IsOrphaned,
-        bool IsFuture,
         bool Expected)
     {
         public override string ToString() => Name;

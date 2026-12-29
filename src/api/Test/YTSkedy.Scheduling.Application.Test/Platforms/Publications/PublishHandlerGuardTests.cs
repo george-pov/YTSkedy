@@ -87,13 +87,13 @@ public class PublishHandlerGuardTests
     }
 
     [Fact]
-    public async Task HandleAsync_PastStart_ReturnsPastStart()
+    public async Task HandleAsync_PastStart_Publishes()
     {
         _scenario.CalendarEvent = Event(PastStart);
 
         var result = await _scenario.HandleAsync();
 
-        Assert.Equal(PublishResultStatus.PastStart, result.Status);
+        Assert.Equal(PublishResultStatus.Published, result.Status);
     }
 
     [Fact]

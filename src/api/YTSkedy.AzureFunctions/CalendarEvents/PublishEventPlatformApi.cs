@@ -39,7 +39,7 @@ public sealed class PublishEventPlatformApi(PublishHandler publishHandler)
 
     /// <summary>
     /// Maps a publish outcome to its HTTP result. Published is 200 with the
-    /// publish body; not-found is 404; past start is 400; invalid publishing
+    /// publish body; not-found is 404; invalid publishing
     /// content, invalid provider publish settings, already-published,
     /// publish-in-progress, and platform-deleted are 409; an unsupported
     /// provider is 501; a provider failure uses its structured diagnostic to
@@ -60,8 +60,6 @@ public sealed class PublishEventPlatformApi(PublishHandler publishHandler)
                 new NotFoundObjectResult($"Calendar event '{calendarEventId}' was not found."),
             PublishResultStatus.PlatformNotFound =>
                 new NotFoundObjectResult($"Platform '{platformId}' was not found."),
-            PublishResultStatus.PastStart =>
-                new BadRequestObjectResult("The calendar event start must be in the future."),
             PublishResultStatus.InvalidPublishingContent =>
                 new ConflictObjectResult(
                     "The resolved publishing content must have a non-empty title and no " +

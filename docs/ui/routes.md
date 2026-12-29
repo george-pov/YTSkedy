@@ -79,6 +79,7 @@ and zone values initialize untouched start controls; null properties preserve
 their existing values. A late response does not overwrite operator start input,
 and edit mode never requests or applies a suggestion. Suggestion failure shows
 nonfatal guidance near Scheduled start and leaves manual entry available.
+Users can enter past or future starts when creating or editing an event.
 
 The page may select, preview, and clear one JPEG or PNG thumbnail before create.
 After the event is created, it uploads the selected file through the
@@ -246,6 +247,11 @@ duplicate-name errors remain inline.
 `/platforms` is a single-page list and editor backed by the
 [configured platforms contract](../api/http/platforms.md). It shows Type, Name,
 and Reference key and preselects the first displayed platform when rows exist.
+
+`Duplicate` immediately saves and selects a copy of the selected platform,
+including its credentials and template links. It uses the last saved settings
+and asks before discarding edits. Names progress from `Main - Copy` to
+`Main - Copy (2)` and so on. Configured reference keys get a unique suffix.
 
 `Add Platform` creates a YouTube or WordPress platform. The editor requires
 title and description templates for the selected provider type. Create actions

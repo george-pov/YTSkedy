@@ -1,7 +1,17 @@
 <section class="platforms">
   <header class="header">
     <h1>Platforms</h1>
-    <app-button icon="add" (click)="newPlatform()">Add Platform</app-button>
+    <div class="app-actions">
+      <app-button
+        variant="outlined"
+        [disabled]="!selected() || editor.hasActiveMutation()"
+        (click)="duplicatePlatform()"
+        >Duplicate</app-button
+      >
+      <app-button icon="add" [disabled]="editor.hasActiveMutation()" (click)="newPlatform()">
+        Add Platform
+      </app-button>
+    </div>
   </header>
 
   @if (showLoading()) {

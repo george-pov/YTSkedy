@@ -367,6 +367,19 @@ Status codes:
 - `409 Conflict` when another platform already uses the same non-empty
   `referenceKey`, compared case-insensitively.
 
+## Duplicate Platform
+
+`POST /api/platforms/{platformId}/duplicate` takes no body. It creates a new
+platform from the saved provider settings, credentials, and template links.
+The server appends ` - Copy` to the name and increments existing copy suffixes
+with ` (2)`, ` (3)`, and so on. A configured reference key gets `-copy`,
+`-copy2`, etc. Both values skip taken candidates and shorten the original
+text as needed to fit the length limits. An unset key stays unset.
+
+Success returns `200 OK` with the same redacted response as Create Platform.
+A missing source returns `404 Not Found`. The usual create checks for missing
+templates and concurrent name or reference key conflicts still apply.
+
 ## Update Platform
 
 ```text

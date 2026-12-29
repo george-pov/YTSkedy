@@ -368,15 +368,15 @@ describe('CalendarEventDetails', () => {
     expect(textContent(fixture.nativeElement)).toContain('Start date is required.');
   });
 
-  it('submits a contract-correct create request and navigates to the list', async () => {
+  it('submits a past start unchanged and navigates to the list', async () => {
     service.create.mockReturnValue(of({ calendarEventId: 'created-event' }));
     createComponent();
-    fillValidForm();
+    fillValidForm('2000-01-01');
 
     await submitForm();
 
     expect(service.create).toHaveBeenCalledWith({
-      start: { localDateTime: '2999-01-01T10:00:00', timeZoneId: 'UTC' },
+      start: { localDateTime: '2000-01-01T10:00:00', timeZoneId: 'UTC' },
       texts: [
         { fieldKey: 'text1', value: 'English title' },
         { fieldKey: 'text2', value: 'English description' },
@@ -667,9 +667,9 @@ describe('CalendarEventDetails', () => {
     return component.state.draft;
   }
 
-  function fillValidForm(): void {
+  function fillValidForm(date = '2999-01-01'): void {
     api().model.set({
-      start: { date: '2999-01-01', time: '10:00', timeZoneId: 'UTC' },
+      start: { date, time: '10:00', timeZoneId: 'UTC' },
       texts: [
         {
           fieldKey: 'text1',

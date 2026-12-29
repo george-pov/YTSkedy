@@ -26,7 +26,7 @@ request, response, status code, and manual check details belong in
 | Calendar event defaults reads and atomic writes | Azure Functions API | `Settings` and create-mode `CalendarEventDetails` pages | [`../api/http/calendar-event-defaults.md`](../api/http/calendar-event-defaults.md) |
 | Calendar event start suggestions | Azure Functions API | Create-mode `CalendarEventDetails` page | [`../api/http/calendar-events.md`](../api/http/calendar-events.md) |
 | Calendar-event thumbnail storage and retrieval | Azure Functions API | `CalendarEventDetails` page and provider publication flow | [`../api/http/calendar-event-thumbnails.md`](../api/http/calendar-event-thumbnails.md) |
-| Platform CRUD, `referenceKey`, and provider-specific settings | Azure Functions API | `Platforms` page | [`../api/http/platforms.md`](../api/http/platforms.md) |
+| Platform CRUD, duplication, `referenceKey`, and provider-specific settings | Azure Functions API | `Platforms` page | [`../api/http/platforms.md`](../api/http/platforms.md) |
 | Saved WordPress platform category lookup | Azure Functions API and WordPress REST API | `Platforms` page category selector | [`../api/http/platforms.md`](../api/http/platforms.md) |
 | Publishing-content preview, publish, publication state, and publication delete | Azure Functions API | `CalendarEventDetails` page | [`../api/http/platform-publications.md`](../api/http/platform-publications.md) |
 | Template CRUD and template-token reads | Azure Functions API | `Templates` page and template editor clients | [`../api/http/templates.md`](../api/http/templates.md) |
@@ -66,7 +66,7 @@ Cross-boundary rules:
   it for action eligibility. The list-level `Failed` value remains reserved and
   is not derived from per-platform failed-attempt rows.
 - Per-platform publication state and root event mutation flags are exposed
-  through the calendar event details read model. An active future `Failed` row
+  through the calendar event details read model. An active `Failed` row
   is retryable after operator verification, may retain an external resource id,
   exposes its stored content snapshot, and cannot use normal publication
   delete. A row also exposes `publicationUpdatedUtc` and the backend-computed

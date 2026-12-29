@@ -28,6 +28,7 @@ public sealed class EndpointScopeTests
         new(typeof(PlatformsApi), nameof(PlatformsApi.ListPlatformsAsync), "ListPlatforms", "CalendarEvents.Read"),
         new(typeof(PlatformsApi), nameof(PlatformsApi.GetPlatformAsync), "GetPlatform", "CalendarEvents.Read"),
         new(typeof(PlatformsApi), nameof(PlatformsApi.CreatePlatformAsync), "CreatePlatform", "CalendarEvents.Write"),
+        new(typeof(PlatformsApi), nameof(PlatformsApi.DuplicatePlatformAsync), "DuplicatePlatform", "CalendarEvents.Write"),
         new(typeof(PlatformsApi), nameof(PlatformsApi.UpdatePlatformAsync), "UpdatePlatform", "CalendarEvents.Write"),
         new(typeof(PlatformsApi), nameof(PlatformsApi.DeletePlatformAsync), "DeletePlatform", "CalendarEvents.Write"),
         new(typeof(WordPressCategoryApi), nameof(WordPressCategoryApi.ListAsync), "ListWordPressCategories", "CalendarEvents.Write"),

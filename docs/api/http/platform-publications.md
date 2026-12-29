@@ -175,7 +175,8 @@ optional rendered description to `content`, and the platform's `postStatus` to
 `status`. It maps `sticky` to the WordPress REST `sticky` field. When
 `postStatus` is `future`, it computes `date_gmt` by subtracting
 `scheduleOffsetHours` from the calendar event's `scheduledStartUtc`; the
-offset must be from `1` through `168`. Other statuses omit `date_gmt`. The
+offset must be from `1` through `168`. YTSkedy sends past values unchanged. WordPress
+may publish immediately. Other statuses omit `date_gmt`. The
 platform's non-empty `categoryIds` array maps to the WordPress `categories`
 property in submitted order. When the array is empty, the backend omits
 `categories`, allowing WordPress to apply its normal default-category behavior.
@@ -284,7 +285,6 @@ Status codes:
 - `200 OK` when YouTube broadcast creation succeeds but thumbnail application
   fails. The row remains `Published`, `externalResourceId` is the created
   broadcast id, and `thumbnailStatus` is `Failed`.
-- `400 Bad Request` when the event start is not in the future.
 - `404 Not Found` when the calendar event id or the platform id does not exist.
 - `409 Conflict` when rendered publishing content is invalid. Invalid content
   includes a missing selected template, an empty rendered title, or an
@@ -296,9 +296,6 @@ Status codes:
   including when a concurrent request wins the start-publishing race.
 - `409 Conflict` when the publication is orphaned because the platform was
   deleted; orphan history is read-only.
-- `409 Conflict` when a scheduled WordPress post's computed `date_gmt` is not
-  still in the future at publish time. A structured error body identifies
-  `provider_validation_failed` and the `validate_request` stage.
 - `501 Not Implemented` when no provider adapter serves the platform type.
 - `429 Too Many Requests` when WordPress limits the create-post request. The
   response includes a `wordpress_rate_limited` code and includes
@@ -336,7 +333,7 @@ or persisted.
 
 State conflicts are evaluated before content validation, so an
 already-published or in-progress publication returns `409` even when the start
-is in the past. An active future `Failed` row is eligible for retry. Starting
+is in the past. An active `Failed` row is eligible for retry. Starting
 the retry conditionally replaces that row with `Publishing`; only one
 concurrent retry can reach the provider. Before retrying, the operator must
 verify the event on the publishing platform and delete any uncertain provider

@@ -148,8 +148,16 @@ export class PlatformsService {
   }
 
   create(request: CreatePlatformRequest): Observable<CreatePlatformResponse> {
+    return this.postPlatform(platformsUrl(this.appConfig.api), request);
+  }
+
+  duplicate(id: string): Observable<Platform> {
+    return this.postPlatform(`${platformByIdUrl(this.appConfig.api, id)}/duplicate`, null);
+  }
+
+  private postPlatform(url: string, request: CreatePlatformRequest | null): Observable<Platform> {
     return this.http
-      .post<ApiPlatform>(platformsUrl(this.appConfig.api), request)
+      .post<ApiPlatform>(url, request)
       .pipe(map(toPlatform), catchError(mapCreateError));
   }
 

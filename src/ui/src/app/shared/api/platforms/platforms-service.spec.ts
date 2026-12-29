@@ -41,6 +41,15 @@ describe('PlatformsService', () => {
     http.verify();
   });
 
+  it('duplicates by id without sending settings', async () => {
+    const response = firstValueFrom(service.duplicate('a/b'));
+    const request = http.expectOne('https://api.example.test/api/platforms/a%2Fb/duplicate');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    request.flush({ platformId: 'new', name: 'Main - Copy', type: 'YouTube' });
+    expect((await response).id).toBe('new');
+  });
+
   it('requests all platforms and maps the API envelope to the page model', async () => {
     const responsePromise = firstValueFrom(service.list());
 

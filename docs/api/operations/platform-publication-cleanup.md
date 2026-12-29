@@ -11,8 +11,7 @@ deleting a calendar event and different from deleting a platform:
 - Platform delete removes the configured destination and preserves published
   rows as orphan history.
 - Platform-publication delete contacts the provider first, then removes the
-  local publication row so the same event and platform can be published again
-  while the event is still future by backend UTC time.
+  local publication row so the same event and platform can be published again.
 
 The HTTP contract is:
 
@@ -81,7 +80,7 @@ Before retrying a failed row:
 2. Determine whether the provider resource was created or partially updated.
 3. Delete the provider resource directly when it should not be kept.
 4. Fix credentials, provider availability, or invalid settings as needed.
-5. Use the YTSkedy retry action while the event is still future.
+5. Use the YTSkedy retry action.
 
 Retry conditionally changes the same row from `Failed` to transient
 `Publishing`. It does not re-check or delete the previous provider resource.
